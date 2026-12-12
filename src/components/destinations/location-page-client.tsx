@@ -262,25 +262,23 @@ export function LocationPageClient({ data }: { data: ReadyLocationData }) {
     [subLocations]
   );
 
+  // Only real sub-places count (albums tagged directly at this location don't)
+  const subPlaceCount = placeGroups.filter(
+    (group) => group.label.toLowerCase() !== location.name.toLowerCase()
+  ).length;
+
   const showPlaceToggle =
-    placeGroups.length >= 2 && placeGroups.some((group) => group.albums.length >= 2);
-  const hasCoords =
-    typeof location.lat === "number" && typeof location.lng === "number";
+    subPlaceCount >= 2 && placeGroups.some((group) => group.albums.length >= 2);
 
   const parentBreadcrumbs = useMemo(
     () => breadcrumbs.filter((crumb) => crumb.id !== location.id),
     [breadcrumbs, location.id]
   );
 
-  const metaItems = useMemo(() => {
-    const items = [`${albums.length} Series`, `${totalStills} Stills`];
-    if (hasCoords) {
-      items.push(`${location.lat!.toFixed(2)}°, ${location.lng!.toFixed(2)}°`);
-    } else if (location.iso_code) {
-      items.push(location.iso_code);
-    }
-    return items;
-  }, [albums.length, totalStills, hasCoords, location.lat, location.lng, location.iso_code]);
+  const metaItems = useMemo(
+    () => [`${albums.length} Series`, `${totalStills} Stills`],
+    [albums.length, totalStills]
+  );
 
   const renderParentTrail = (alignClass = "") => (
     <nav
@@ -372,11 +370,11 @@ export function LocationPageClient({ data }: { data: ReadyLocationData }) {
 
         {/* Center Monumental Title + Full-Bleed CircularCarousel Stage */}
         <div className="relative z-10 flex-1 flex flex-col items-center justify-center py-6 sm:py-7">
-          <h1 className="px-4 text-center font-serif text-[clamp(3.25rem,8.5vw,6rem)] font-bold tracking-[-0.03em] leading-[0.94] text-foreground text-balance">
+          <h1 className="px-4 text-center font-serif text-[clamp(3.25rem,8.5vw,6rem)] font-bold tracking-[-0.03em] leading-[1.08] text-foreground text-balance">
             {location.name}
           </h1>
 
-          <div className="mt-2.5 sm:mt-3 px-4">{renderMetaLine("justify-center")}</div>
+          <div className="mt-4 sm:mt-5 px-4">{renderMetaLine("justify-center")}</div>
 
           {carouselItems.length > 0 && (
             <div className="relative w-full mt-2 sm:mt-8 lg:mt-10">
