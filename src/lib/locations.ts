@@ -40,7 +40,6 @@ export interface LocationAlbum extends Album {
 export interface LocationCarouselItem {
   id: string;
   src: string;
-  thumbnailSrc?: string;
   alt: string;
   title: string;
   subtitle?: string;
@@ -141,7 +140,6 @@ export function buildLocationCarouselItems(
     items.push({
       id: key,
       src: photo.url,
-      thumbnailSrc: photo.thumbnail_url || undefined,
       alt: photo.description || `${album.title}${placeLabel ? ` — ${placeLabel}` : ""}`,
       title: album.title,
       subtitle: placeLabel,

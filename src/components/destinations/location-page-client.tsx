@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState, useSyncExternalStore } from "react";
+import React, { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { useTheme } from "@/components/theme-provider";
@@ -17,6 +17,7 @@ import { ProgressiveImage } from "@/components/ui/progressive-image";
 import { Lightbox } from "@/components/lightbox";
 import type {
   LocationAlbum,
+  LocationCarouselItem,
   LocationPageResult,
   SubLocationSummary,
 } from "@/lib/locations";
@@ -24,6 +25,22 @@ import type {
 type ReadyLocationData = Extract<LocationPageResult, { status: "ready" }>;
 
 const emptySubscribe = () => () => {};
+
+function subscribePhoneViewport(callback: () => void) {
+  if (typeof window === "undefined" || !window.matchMedia) return () => {};
+  const query = window.matchMedia("(max-width: 639px)");
+  query.addEventListener?.("change", callback);
+  return () => query.removeEventListener?.("change", callback);
+}
+
+function getPhoneViewportSnapshot() {
+  if (typeof window === "undefined" || !window.matchMedia) return false;
+  return window.matchMedia("(max-width: 639px)").matches;
+}
+
+function getPhoneViewportServerSnapshot() {
+  return false;
+}
 
 function AlbumPlate({
   album,
@@ -183,14 +200,44 @@ export function LocationPageClient({ data }: { data: ReadyLocationData }) {
     () => true,
     () => false
   );
+  const isPhone = useSyncExternalStore(
+    subscribePhoneViewport,
+    getPhoneViewportSnapshot,
+    getPhoneViewportServerSnapshot
+  );
   const isLight = mounted && theme === "light";
   const canvasHex = isLight ? "#faf8f5" : "#0c0d0e";
+
+  const displayCarouselItems = useMemo(
+    () =>
+      isPhone
+        ? carouselItems.map((item) => ({
+            ...item,
+            src: item.photo.thumbnail_url || item.src,
+          }))
+        : carouselItems,
+    [carouselItems, isPhone]
+  );
 
   const [activeCarouselIndex, setActiveCarouselIndex] = useState(0);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
   const [viewMode, setViewMode] = useState<"chronological" | "by-place">(
     "chronological"
+  );
+
+  const handleCarouselChange = useCallback((idx: number) => {
+    setActiveCarouselIndex(idx);
+  }, []);
+
+  const handleCarouselItemClick = useCallback(
+    (_item: LocationCarouselItem, idx: number, isFront: boolean) => {
+      if (isFront) {
+        setLightboxIndex(idx);
+        setIsLightboxOpen(true);
+      }
+    },
+    []
   );
 
   const safeCarouselIndex =
@@ -331,33 +378,26 @@ export function LocationPageClient({ data }: { data: ReadyLocationData }) {
   );
 
   return (
-    <div
-      style={
-        {
-          "--hero-accent": liveAccent,
-          "--hero-secondary": liveSecondary,
-        } as React.CSSProperties
-      }
-      className="w-full"
-    >
+    <div className="w-full">
       {/* Full-Viewport Exhibition Hero with Reactive Duotone Atmosphere */}
       <section className="relative w-full min-h-[calc(100svh-4rem)] sm:min-h-[calc(100svh-5rem)] flex flex-col justify-between border-b border-border overflow-hidden bg-background">
         {/* Reactive Duotone Darkroom Washes */}
         <div
           className="absolute inset-0 pointer-events-none overflow-hidden"
+          style={{ contain: "strict" }}
           aria-hidden="true"
         >
           <div
-            className="absolute -top-28 -left-24 w-[520px] h-[520px] rounded-full blur-[96px] transition-[background-color,opacity] duration-700 motion-reduce:transition-none"
+            className="absolute inset-0 transition-opacity duration-500 motion-reduce:transition-none"
             style={{
-              backgroundColor: liveAccent,
+              background: `radial-gradient(circle at 12% 10%, ${liveAccent} 0%, color-mix(in srgb, ${liveAccent} 45%, transparent) 22%, color-mix(in srgb, ${liveAccent} 12%, transparent) 42%, transparent 62%)`,
               opacity: glowOpacity * 0.85,
             }}
           />
           <div
-            className="absolute -bottom-32 -right-24 w-[560px] h-[560px] rounded-full blur-[110px] transition-[background-color,opacity] duration-700 motion-reduce:transition-none"
+            className="absolute inset-0 transition-opacity duration-500 motion-reduce:transition-none"
             style={{
-              backgroundColor: liveSecondary,
+              background: `radial-gradient(circle at 88% 92%, ${liveSecondary} 0%, color-mix(in srgb, ${liveSecondary} 45%, transparent) 24%, color-mix(in srgb, ${liveSecondary} 12%, transparent) 44%, transparent 64%)`,
               opacity: glowOpacity * 0.65,
             }}
           />
@@ -402,29 +442,26 @@ export function LocationPageClient({ data }: { data: ReadyLocationData }) {
               </div>
 
               <div className="w-full h-[250px] sm:h-[420px] lg:h-[490px] relative">
-                <CircularCarousel
-                  key={location.id}
-                  items={carouselItems}
-                  preset="cylinder"
-                  intro="rise"
-                  cardWidth={265}
-                  aspectRatio={0.82}
-                  gap={28}
-                  tilt={-6}
-                  perspective={2200}
-                  speed={10}
-                  depthFade={0.62}
-                  fadeColor={canvasHex}
-                  cornerRadius={14}
-                  captions={false}
-                  onChange={(idx) => setActiveCarouselIndex(idx)}
-                  onItemClick={(_item, idx, isFront) => {
-                    if (isFront) {
-                      setLightboxIndex(idx);
-                      setIsLightboxOpen(true);
-                    }
-                  }}
-                />
+                {mounted && (
+                  <CircularCarousel
+                    key={location.id}
+                    items={displayCarouselItems}
+                    preset="cylinder"
+                    intro="rise"
+                    cardWidth={265}
+                    aspectRatio={0.82}
+                    gap={28}
+                    tilt={-6}
+                    perspective={2200}
+                    speed={10}
+                    depthFade={0.62}
+                    fadeColor={canvasHex}
+                    cornerRadius={14}
+                    captions={false}
+                    onChange={handleCarouselChange}
+                    onItemClick={handleCarouselItemClick}
+                  />
+                )}
               </div>
 
               {activeItem && (
