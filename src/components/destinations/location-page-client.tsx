@@ -2,6 +2,7 @@
 
 import React, { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { ArrowLeft } from "lucide-react";
 import { useTheme } from "@/components/theme-provider";
 import {
@@ -14,13 +15,17 @@ import {
   CarouselDigits,
 } from "@/components/ui/circular-carousel";
 import { ProgressiveImage } from "@/components/ui/progressive-image";
-import { Lightbox } from "@/components/lightbox";
 import type {
   LocationAlbum,
   LocationCarouselItem,
   LocationPageResult,
   SubLocationSummary,
 } from "@/lib/locations";
+
+const Lightbox = dynamic(
+  () => import("@/components/lightbox").then((mod) => mod.Lightbox),
+  { ssr: false }
+);
 
 type ReadyLocationData = Extract<LocationPageResult, { status: "ready" }>;
 
@@ -42,7 +47,7 @@ function getPhoneViewportServerSnapshot() {
   return false;
 }
 
-function AlbumPlate({
+const AlbumPlate = React.memo(function AlbumPlate({
   album,
   canvasHex,
   fallbackAccent,
@@ -57,16 +62,7 @@ function AlbumPlate({
   hidePlaceLabel?: string;
   layout?: "vertical" | "horizontal";
 }) {
-  const coverPhoto =
-    album.photos.find(
-      (p) =>
-        Boolean(album.cover_image_url) &&
-        (p.url === album.cover_image_url ||
-          p.thumbnail_url === album.cover_image_url ||
-          p.id === album.cover_image_url)
-    ) || album.photos[0];
-
-  const displayUrl = coverPhoto?.url || album.cover_image_url;
+  const displayUrl = album.coverUrl;
   const year = album.date ? new Date(album.date).getFullYear() : null;
   const placeText = album.subLocationName || album.location;
   const plateAccent = selectBestAccentColor(
@@ -83,8 +79,8 @@ function AlbumPlate({
   if (showPlace) metaParts.push(placeText!);
   if (year && Number.isFinite(year)) metaParts.push(String(year));
   metaParts.push(
-    `${String(album.photos.length).padStart(2, "0")} ${
-      album.photos.length === 1 ? "Still" : "Stills"
+    `${String(album.photoCount).padStart(2, "0")} ${
+      album.photoCount === 1 ? "Still" : "Stills"
     }`
   );
 
@@ -109,7 +105,7 @@ function AlbumPlate({
           {displayUrl ? (
             <ProgressiveImage
               src={displayUrl}
-              thumbnailSrc={coverPhoto?.thumbnail_url}
+              thumbnailSrc={album.coverThumbnailUrl ?? undefined}
               dominantColor={album.cover_color_palette?.[0]}
               alt={album.title}
               aspectRatio="16/10"
@@ -181,7 +177,7 @@ function AlbumPlate({
       </Link>
     </article>
   );
-}
+});
 
 export function LocationPageClient({ data }: { data: ReadyLocationData }) {
   const {
@@ -220,6 +216,7 @@ export function LocationPageClient({ data }: { data: ReadyLocationData }) {
   );
 
   const [activeCarouselIndex, setActiveCarouselIndex] = useState(0);
+  const [hasOpenedLightbox, setHasOpenedLightbox] = useState(false);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
   const [viewMode, setViewMode] = useState<"chronological" | "by-place">(
@@ -234,11 +231,16 @@ export function LocationPageClient({ data }: { data: ReadyLocationData }) {
     (_item: LocationCarouselItem, idx: number, isFront: boolean) => {
       if (isFront) {
         setLightboxIndex(idx);
+        setHasOpenedLightbox(true);
         setIsLightboxOpen(true);
       }
     },
     []
   );
+
+  const handleCloseLightbox = useCallback(() => {
+    setIsLightboxOpen(false);
+  }, []);
 
   const safeCarouselIndex =
     activeCarouselIndex < carouselItems.length ? activeCarouselIndex : 0;
@@ -636,11 +638,11 @@ export function LocationPageClient({ data }: { data: ReadyLocationData }) {
         </section>
       </div>
 
-      {/* Lightbox for Front-Card Inspection */}
-      {carouselPhotos.length > 0 && (
+      {/* Lightbox for Front-Card Inspection (lazy-loaded on first open) */}
+      {hasOpenedLightbox && carouselPhotos.length > 0 && (
         <Lightbox
           isOpen={isLightboxOpen}
-          onClose={() => setIsLightboxOpen(false)}
+          onClose={handleCloseLightbox}
           album={activeLightboxAlbum}
           photos={carouselPhotos}
           selectedIndex={lightboxIndex}

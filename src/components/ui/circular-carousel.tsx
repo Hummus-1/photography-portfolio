@@ -481,6 +481,9 @@ function CircularCarouselInner<
     const state = stateRef.current;
     let raf = 0;
     let visible = true;
+    let lastCameraTransform = "";
+    const lastCardTransforms: string[] = [];
+    const lastCardDepths: string[] = [];
 
     const nearest = (angle: number) =>
       Math.round(angle / settingsRef.current.step) * settingsRef.current.step;
@@ -657,15 +660,20 @@ function CircularCarouselInner<
       const angle = state.angle + spinOffset;
       const R = s.radius * swell;
 
+      let cameraTransform: string;
       if (s.axis === "x") {
-        camera.style.transform = `translate3d(0, 0, ${-R}px) rotateY(${s.tilt + state.yaw}deg) rotateX(${state.pitch}deg)`;
+        cameraTransform = `translate3d(0, 0, ${-R}px) rotateY(${s.tilt + state.yaw}deg) rotateX(${state.pitch}deg)`;
         ring.style.transform = `rotateX(${-angle}deg)`;
       } else if (s.layout.inward) {
-        camera.style.transform = `translate3d(0, 0, ${s.perspective - 1}px) rotateX(${s.tilt + state.pitch}deg) rotateY(${state.yaw}deg)`;
+        cameraTransform = `translate3d(0, 0, ${s.perspective - 1}px) rotateX(${s.tilt + state.pitch}deg) rotateY(${state.yaw}deg)`;
         ring.style.transform = `rotateY(${angle}deg)`;
       } else {
-        camera.style.transform = `translate3d(0, 0, ${-R}px) rotateX(${s.tilt + state.pitch}deg) rotateY(${state.yaw}deg)`;
+        cameraTransform = `translate3d(0, 0, ${-R}px) rotateX(${s.tilt + state.pitch}deg) rotateY(${state.yaw}deg)`;
         ring.style.transform = `rotateY(${angle}deg)`;
+      }
+      if (cameraTransform !== lastCameraTransform) {
+        camera.style.transform = cameraTransform;
+        lastCameraTransform = cameraTransform;
       }
 
       for (let index = 0; index < s.count; index++) {
@@ -689,7 +697,10 @@ function CircularCarouselInner<
               ? ` translateX(${mod.lift}px)`
               : ` translateY(${mod.lift}px)`;
         }
-        card.style.transform = transform;
+        if (transform !== lastCardTransforms[index]) {
+          card.style.transform = transform;
+          lastCardTransforms[index] = transform;
+        }
 
         const world = wrap(base + angle);
         const facing = Math.cos(world * TO_RAD);
@@ -697,7 +708,11 @@ function CircularCarouselInner<
           card.style.visibility = Math.abs(world) > 86 ? "hidden" : "";
         }
         const fade = s.depthFade * Math.pow((1 - facing) / 2, 1.25);
-        card.style.setProperty("--cc-depth", fade.toFixed(3));
+        const depthStr = fade.toFixed(2);
+        if (depthStr !== lastCardDepths[index]) {
+          card.style.setProperty("--cc-depth", depthStr);
+          lastCardDepths[index] = depthStr;
+        }
       }
 
       const index = ((Math.round(-state.angle / s.step) % s.count) + s.count) % s.count || 0;

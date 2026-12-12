@@ -33,6 +33,13 @@ export interface SubLocationSummary {
 }
 
 export interface LocationAlbum extends Album {
+  photoCount: number;
+  coverUrl: string | null;
+  coverThumbnailUrl: string | null;
+  subLocationName: string | null;
+}
+
+interface ServerLocationAlbum extends Album {
   photos: Photo[];
   subLocationName: string | null;
 }
@@ -97,7 +104,7 @@ function getDescendantSet(
   return result;
 }
 
-function getSortedAlbumPhotos(album: LocationAlbum): Photo[] {
+function getSortedAlbumPhotos(album: ServerLocationAlbum): Photo[] {
   return [...(album.photos || [])].sort((a, b) => {
     const scoreDiff = (b.score ?? -1) - (a.score ?? -1);
     if (scoreDiff !== 0) return scoreDiff;
@@ -105,7 +112,7 @@ function getSortedAlbumPhotos(album: LocationAlbum): Photo[] {
   });
 }
 
-function pickAlbumCoverPhoto(album: LocationAlbum): Photo | undefined {
+function pickAlbumCoverPhoto(album: ServerLocationAlbum): Photo | undefined {
   const photos = album.photos || [];
   if (photos.length === 0) return undefined;
 
@@ -123,13 +130,13 @@ function pickAlbumCoverPhoto(album: LocationAlbum): Photo | undefined {
 }
 
 export function buildLocationCarouselItems(
-  albums: LocationAlbum[],
+  albums: ServerLocationAlbum[],
   maxItems: number = 10
 ): LocationCarouselItem[] {
   const items: LocationCarouselItem[] = [];
   const seenKeys = new Set<string>();
 
-  const pushPhoto = (album: LocationAlbum, photo: Photo | undefined) => {
+  const pushPhoto = (album: ServerLocationAlbum, photo: Photo | undefined) => {
     if (!photo?.url || items.length >= maxItems) return false;
     const key = photo.id || photo.url;
     if (seenKeys.has(key)) return false;
@@ -337,7 +344,7 @@ export const getLocationPageData = cache(
         .sort((a, b) => b.albumCount - a.albumCount || a.name.localeCompare(b.name));
 
       // Normalize albums with photos, palettes, and sub-location labels
-      const enrichedAlbums: LocationAlbum[] = matchedRawAlbums.map((raw) => {
+      const enrichedAlbums: ServerLocationAlbum[] = matchedRawAlbums.map((raw) => {
         const photoList = [...(raw.photos ?? [])].sort(
           (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)
         );
@@ -377,6 +384,18 @@ export const getLocationPageData = cache(
         0
       );
 
+      // Strip the full photos array from each album before serializing RSC props to the client
+      const clientAlbums: LocationAlbum[] = enrichedAlbums.map((album) => {
+        const coverPhoto = pickAlbumCoverPhoto(album);
+        const { photos, ...albumRest } = album;
+        return {
+          ...albumRest,
+          photoCount: photos.length,
+          coverUrl: coverPhoto?.url || albumRest.cover_image_url || null,
+          coverThumbnailUrl: coverPhoto?.thumbnail_url || null,
+        };
+      });
+
       const years = enrichedAlbums
         .map((a) => (a.date ? new Date(a.date).getFullYear() : NaN))
         .filter((y) => Number.isFinite(y));
@@ -399,7 +418,7 @@ export const getLocationPageData = cache(
         location: targetLocation,
         breadcrumbs,
         subLocations,
-        albums: enrichedAlbums,
+        albums: clientAlbums,
         carouselItems,
         totalStills,
         yearRange,
@@ -413,10 +432,25 @@ export const getLocationPageData = cache(
 
 export async function getActiveLocationSlugs(): Promise<string[]> {
   try {
-    const fetched = await fetchLocationsAndAlbums();
-    if (!fetched) return [];
+    const [{ data: locRows, error: locErr }, { data: albumRows, error: albumErr }] =
+      await Promise.all([
+        supabase.from("locations").select("id, slug, type, parent_id"),
+        supabase.from("albums").select("location_id").eq("is_published", true),
+      ]);
 
-    const { locations, albums } = fetched;
+    if (locErr || albumErr || !locRows || !albumRows) return [];
+
+    const locations = locRows.map((row) => ({
+      id: row.id as string,
+      name: "",
+      slug: row.slug as string,
+      type: row.type as string,
+      parent_id: (row.parent_id as string | null) ?? null,
+      iso_code: null,
+      lat: null,
+      lng: null,
+    }));
+
     const childrenMap = new Map<string, LocationRecord[]>();
     for (const loc of locations) {
       if (loc.parent_id) {
@@ -431,7 +465,7 @@ export async function getActiveLocationSlugs(): Promise<string[]> {
       if (!loc.slug || !isPublicLocationType(loc.type)) continue;
       const descendants = getDescendantSet(loc.id, childrenMap);
       let count = 0;
-      for (const album of albums) {
+      for (const album of albumRows) {
         if (album.location_id && descendants.has(album.location_id)) {
           count += 1;
           if (count >= 2) break;
