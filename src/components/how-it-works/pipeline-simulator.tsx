@@ -1,418 +1,494 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-  Sliders,
-  Copy,
-  Check,
-  Sparkles,
-  Camera,
-  Cpu,
-  Maximize2,
-  FileCheck,
-  Percent,
-} from "lucide-react";
+import Link from "next/link";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { ArrowUpRight, Check, Copy } from "lucide-react";
+import { ProgressiveImage } from "@/components/ui/progressive-image";
+import { EXIFData } from "@/lib/types";
 
-interface SamplePhotoSpec {
+export interface WorkbenchSample {
   id: string;
-  name: string;
+  shortLabel: string;
+  albumTitle: string;
+  albumSlug: string | null;
   location: string;
   url: string;
+  thumbnailUrl?: string;
+  width: number;
+  height: number;
   aspectRatio: number;
-  rawSize: string;
-  webpSize: string;
-  compressionRatio: string;
   colors: string[];
-  exif: {
-    camera: string;
-    lens: string;
-    focalLength: string;
-    aperture: string;
-    shutter: string;
-    iso: number;
-    date: string;
-  };
-  aiTags: { tag: string; confidence: number }[];
+  description: string | null;
+  score: number | null;
+  tags: string[];
+  exif: EXIFData;
+  isLiveArchive: boolean;
 }
 
-const SAMPLE_PHOTOS: SamplePhotoSpec[] = [
-  {
-    id: "greenland",
-    name: "Disko Bay Iceberg",
-    location: "Ilulissat, Norway",
-    url: "https://images.unsplash.com/photo-1517411032315-54ef2cb783bb?q=80&w=1200&auto=format&fit=crop",
-    aspectRatio: 1.5,
-    rawSize: "28.4 MB (Fujifilm RAF)",
-    webpSize: "412 KB (WebP 80%)",
-    compressionRatio: "98.5%",
-    colors: ["#2d404e", "#688094", "#b2c5d4", "#d9e5ee", "#18242e"],
-    exif: {
-      camera: "Fujifilm X-T5",
-      lens: "Sigma 18-50mm F2.8 DC DN",
-      focalLength: "35mm",
-      aperture: "f/5.6",
-      shutter: "1/500s",
-      iso: 160,
-      date: "2024-07-14",
-    },
-    aiTags: [
-      { tag: "glacier", confidence: 96 },
-      { tag: "iceberg", confidence: 94 },
-      { tag: "ocean", confidence: 89 },
-      { tag: "nordic", confidence: 85 },
-      { tag: "chiaroscuro", confidence: 78 },
-    ],
+const FALLBACK_SAMPLE: WorkbenchSample = {
+  id: "fallback-teide",
+  shortLabel: "Teide Caldera",
+  albumTitle: "Teide Reference Frame",
+  albumSlug: null,
+  location: "Teide National Park, Tenerife",
+  url: "/teide.jpg",
+  width: 1920,
+  height: 1280,
+  aspectRatio: 1.5,
+  colors: ["#2c1f1d", "#5c3d2e", "#8c5a43", "#c48866", "#e0b08a"],
+  description:
+    "Late-afternoon light raking across volcanic basalt slopes in the high Teide caldera.",
+  score: 8.8,
+  tags: ["volcano", "teide", "basalt", "landscape", "canary-islands"],
+  exif: {
+    camera: "Sony α6000",
+    lens: "Sony E 18-135mm F3.5-5.6",
+    focal_length: "35mm",
+    aperture: "f/6.3",
+    shutter: "1/500s",
+    iso: 100,
+    date_taken: "2024-11-20",
   },
-  {
-    id: "iceland",
-    name: "Skógafoss Volcanic Plume",
-    location: "South Coast, Iceland",
-    url: "https://images.unsplash.com/photo-1504893524553-b855bce32c67?q=80&w=1200&auto=format&fit=crop",
-    aspectRatio: 1.33,
-    rawSize: "31.2 MB (Fujifilm RAF)",
-    webpSize: "498 KB (WebP 80%)",
-    compressionRatio: "98.4%",
-    colors: ["#1c1d1f", "#3c4349", "#7a858d", "#c5ced6", "#d96b27"],
-    exif: {
-      camera: "Fujifilm X-T5",
-      lens: "Sigma 10-18mm F2.8 DC DN",
-      focalLength: "12mm",
-      aperture: "f/8.0",
-      shutter: "1/250s",
-      iso: 125,
-      date: "2024-09-02",
-    },
-    aiTags: [
-      { tag: "waterfall", confidence: 98 },
-      { tag: "volcanic", confidence: 91 },
-      { tag: "basalt", confidence: 87 },
-      { tag: "mist", confidence: 83 },
-      { tag: "landscape", confidence: 79 },
-    ],
-  },
-  {
-    id: "canary",
-    name: "Teide Volcanic Caldera",
-    location: "Teide National Park, Tenerife",
-    url: "/teide.jpg",
-    aspectRatio: 1.5,
-    rawSize: "24.8 MB (Sony ARW)",
-    webpSize: "385 KB (WebP 80%)",
-    compressionRatio: "98.4%",
-    colors: ["#2c1f1d", "#5c3d2e", "#8c5a43", "#c48866", "#e0b08a"],
-    exif: {
-      camera: "Sony α6000",
-      lens: "Sony E 18-135mm F3.5-5.6",
-      focalLength: "35mm",
-      aperture: "f/6.3",
-      shutter: "1/500s",
-      iso: 100,
-      date: "2024-11-20",
-    },
-    aiTags: [
-      { tag: "volcano", confidence: 97 },
-      { tag: "teide", confidence: 94 },
-      { tag: "basalt", confidence: 90 },
-      { tag: "sunset", confidence: 86 },
-      { tag: "canary-islands", confidence: 82 },
-    ],
-  },
+  isLiveArchive: false,
+};
+
+type WorkbenchTab = "ai" | "palette" | "exif" | "encoding";
+
+const TABS: { id: WorkbenchTab; label: string }[] = [
+  { id: "ai", label: "Vision Metadata" },
+  { id: "palette", label: "Color Quantization" },
+  { id: "exif", label: "EXIF Ledger" },
+  { id: "encoding", label: "Encoding & Framing" },
 ];
 
-export function PipelineSimulator() {
-  const [selectedPhoto, setSelectedPhoto] = useState<SamplePhotoSpec>(SAMPLE_PHOTOS[0]);
-  const [copiedHex, setCopiedHex] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<"exif" | "palette" | "ai" | "compression">("ai");
+function formatExifDate(dateValue?: string): string {
+  if (!dateValue) return "—";
+  const parsed = new Date(dateValue);
+  if (Number.isNaN(parsed.getTime())) return dateValue;
+  return parsed.toISOString().slice(0, 10);
+}
 
-  const copyToClipboard = (hex: string) => {
-    navigator.clipboard.writeText(hex);
-    setCopiedHex(hex);
-    setTimeout(() => setCopiedHex(null), 2000);
+export function PipelineSimulator({ samples }: { samples: WorkbenchSample[] }) {
+  const effectiveSamples = samples.length > 0 ? samples : [FALLBACK_SAMPLE];
+  const [selectedIndex, setSelectedIndex] = useState<number>(0);
+  const [copiedHex, setCopiedHex] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<WorkbenchTab>("ai");
+  const shouldReduceMotion = useReducedMotion();
+
+  const safeIndex = selectedIndex < effectiveSamples.length ? selectedIndex : 0;
+  const selectedPhoto = effectiveSamples[safeIndex] ?? FALLBACK_SAMPLE;
+
+  const copyToClipboard = async (hex: string) => {
+    try {
+      await navigator.clipboard.writeText(hex);
+      setCopiedHex(hex);
+      setTimeout(() => setCopiedHex(null), 1800);
+    } catch {
+      // Clipboard unavailable in restricted browser context
+    }
   };
 
-  return (
-    <div className="space-y-6">
-      {/* Photo Selector Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-foreground/10 pb-4">
-        <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-primary font-semibold">
-          <Sliders className="h-4 w-4" />
-          <span>Interactive Media Pipeline Simulator</span>
-        </div>
+  const scorePct =
+    typeof selectedPhoto.score === "number"
+      ? Math.min(100, Math.max(0, selectedPhoto.score * 10))
+      : null;
 
-        <div className="flex items-center gap-2">
-          <span className="text-[11px] font-mono text-foreground/50 uppercase tracking-widest hidden sm:inline-block">
-            Sample Subject:
-          </span>
-          <div className="flex items-center gap-1.5">
-            {SAMPLE_PHOTOS.map((photo) => (
+  const storedJsonPreview = JSON.stringify(
+    {
+      description: selectedPhoto.description,
+      score: selectedPhoto.score,
+      tags: selectedPhoto.tags,
+    },
+    null,
+    2
+  );
+
+  const gpsFormatted =
+    selectedPhoto.exif?.gps &&
+    typeof selectedPhoto.exif.gps.latitude === "number" &&
+    typeof selectedPhoto.exif.gps.longitude === "number"
+      ? `${selectedPhoto.exif.gps.latitude.toFixed(4)}, ${selectedPhoto.exif.gps.longitude.toFixed(4)}`
+      : null;
+
+  const exifRows: [string, string][] = [
+    ["Camera Body", selectedPhoto.exif?.camera || "—"],
+    ["Lens Optic", selectedPhoto.exif?.lens || "—"],
+    ["Focal Length", selectedPhoto.exif?.focal_length || "—"],
+    ["Aperture", selectedPhoto.exif?.aperture || "—"],
+    ["Shutter Speed", selectedPhoto.exif?.shutter || "—"],
+    [
+      "Sensitivity",
+      selectedPhoto.exif?.iso ? `ISO ${selectedPhoto.exif.iso}` : "—",
+    ],
+    ["Capture Date", formatExifDate(selectedPhoto.exif?.date_taken)],
+    ...(gpsFormatted ? ([["GPS Coordinates", gpsFormatted]] as [string, string][]) : []),
+  ];
+
+  return (
+    <div className="space-y-8">
+      {/* Top Control Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-border">
+        <p className="text-xs font-mono text-muted-foreground">
+          {selectedPhoto.isLiveArchive
+            ? "Live frames from Dani's Stills archive · Select a frame to inspect"
+            : "Local fallback frame · Connect Supabase to inspect live archive frames"}
+        </p>
+
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Archive frames">
+          {effectiveSamples.map((photo, idx) => {
+            const isSelected = idx === safeIndex;
+            return (
               <button
                 key={photo.id}
-                onClick={() => setSelectedPhoto(photo)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-mono transition-all cursor-pointer ${
-                  selectedPhoto.id === photo.id
-                    ? "bg-primary text-white font-bold shadow-md"
-                    : "bg-foreground/5 border border-foreground/10 text-foreground/70 hover:bg-foreground/10"
+                type="button"
+                onClick={() => setSelectedIndex(idx)}
+                aria-pressed={isSelected}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-mono uppercase tracking-wider transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${
+                  isSelected
+                    ? "bg-foreground text-background font-semibold"
+                    : "border border-border bg-background text-foreground/75 hover:border-foreground/30 hover:text-foreground"
                 }`}
               >
-                {photo.name.split(" ")[0]}
+                {photo.shortLabel}
               </button>
-            ))}
-          </div>
+            );
+          })}
         </div>
       </div>
 
-      {/* Simulator Workbench Container */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left Column: Photo Preview & Aspect Metric (5 Cols) */}
-        <div className="lg:col-span-5 space-y-4">
-          <div className="relative p-2 rounded-3xl border border-foreground/15 bg-background shadow-xl overflow-hidden group">
-            <div
-              className="relative w-full rounded-2xl overflow-hidden bg-foreground/5"
-              style={{ aspectRatio: selectedPhoto.aspectRatio }}
-            >
-              <Image
-                src={selectedPhoto.url}
-                alt={selectedPhoto.name}
-                fill
-                sizes="(max-width: 1024px) 100vw, 500px"
-                className="object-cover transition-transform duration-700 group-hover:scale-105"
-              />
-
-              {/* Overlay Badges */}
-              <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-black/70 backdrop-blur-md text-[10px] font-mono text-white uppercase tracking-widest border border-white/20">
-                {selectedPhoto.location}
-              </div>
-
-              <div className="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-primary/90 backdrop-blur-md text-[10px] font-mono text-white font-bold tracking-wider">
-                Ratio: {selectedPhoto.aspectRatio.toFixed(2)}
-              </div>
+      {/* Asymmetric Contact-Sheet Workbench */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        {/* Left Specimen Column */}
+        <div className="lg:col-span-5 space-y-5">
+          <ProgressiveImage
+            key={selectedPhoto.id}
+            src={selectedPhoto.url}
+            thumbnailSrc={selectedPhoto.thumbnailUrl}
+            dominantColor={selectedPhoto.colors[0]}
+            alt={`${selectedPhoto.albumTitle} — ${selectedPhoto.location}`}
+            aspectRatio={selectedPhoto.aspectRatio}
+            hoverEffect="subtle"
+            protectedImage
+            sizes="(max-width: 1024px) 100vw, 500px"
+            quality={75}
+            containerClassName="rounded-2xl border border-border"
+            className="rounded-2xl"
+          >
+            <div className="absolute bottom-3 left-3 z-20 px-3 py-1 rounded-full bg-black/65 backdrop-blur-md text-[10px] font-mono text-white/95 uppercase tracking-widest border border-white/15 pointer-events-none">
+              {selectedPhoto.location}
             </div>
-          </div>
+          </ProgressiveImage>
 
-          {/* Quick Metrics Bar */}
-          <div className="grid grid-cols-2 gap-3 font-mono text-xs">
-            <div className="p-3.5 rounded-xl border border-foreground/10 bg-foreground/[0.02] space-y-1">
-              <div className="text-[10px] text-foreground/50 uppercase tracking-widest">
-                RAW Source
-              </div>
-              <div className="font-semibold text-foreground truncate">
-                {selectedPhoto.rawSize}
-              </div>
+          {/* Hairline 2x2 Real Telemetry Readout */}
+          <dl className="grid grid-cols-2 border-y border-border font-mono text-xs tabular-nums">
+            <div className="py-3 pr-4 border-b border-r border-border space-y-1">
+              <dt className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                Dimensions
+              </dt>
+              <dd className="font-medium text-foreground truncate">
+                {selectedPhoto.width > 0 && selectedPhoto.height > 0
+                  ? `${selectedPhoto.width} × ${selectedPhoto.height}px`
+                  : "Precomputed"}
+              </dd>
             </div>
+            <div className="py-3 pl-4 border-b border-border space-y-1">
+              <dt className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                Aspect Ratio
+              </dt>
+              <dd className="font-medium text-primary">
+                {selectedPhoto.aspectRatio.toFixed(2)} : 1
+              </dd>
+            </div>
+            <div className="py-3 pr-4 border-r border-border space-y-1">
+              <dt className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                Series
+              </dt>
+              <dd className="font-medium text-foreground truncate">
+                {selectedPhoto.albumTitle}
+              </dd>
+            </div>
+            <div className="py-3 pl-4 space-y-1">
+              <dt className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                Palette
+              </dt>
+              <dd className="font-medium text-foreground">
+                {selectedPhoto.colors.length} swatches
+              </dd>
+            </div>
+          </dl>
 
-            <div className="p-3.5 rounded-xl border border-primary/30 bg-primary/5 space-y-1">
-              <div className="text-[10px] text-primary font-semibold uppercase tracking-widest">
-                WebP Optimization
-              </div>
-              <div className="font-semibold text-primary truncate">
-                {selectedPhoto.webpSize}
-              </div>
+          {selectedPhoto.albumSlug && (
+            <div>
+              <Link
+                href={`/album/${selectedPhoto.albumSlug}`}
+                className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-widest text-primary hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 rounded-sm"
+              >
+                <span>Open series</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
-          </div>
+          )}
         </div>
 
-        {/* Right Column: Dynamic Pipeline Data Inspector (7 Cols) */}
-        <div className="lg:col-span-7 space-y-5">
-          {/* Sub-Tab Navigation */}
-          <div className="flex border-b border-foreground/10 gap-2 font-mono text-xs uppercase tracking-widest overflow-x-auto pb-1">
-            <button
-              onClick={() => setActiveTab("ai")}
-              className={`py-2 px-3 border-b-2 transition-all cursor-pointer shrink-0 flex items-center gap-1.5 ${
-                activeTab === "ai"
-                  ? "border-primary text-primary font-bold"
-                  : "border-transparent text-foreground/60 hover:text-foreground"
-              }`}
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>Semantic Tags</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab("palette")}
-              className={`py-2 px-3 border-b-2 transition-all cursor-pointer shrink-0 flex items-center gap-1.5 ${
-                activeTab === "palette"
-                  ? "border-primary text-primary font-bold"
-                  : "border-transparent text-foreground/60 hover:text-foreground"
-              }`}
-            >
-              <Cpu className="h-3.5 w-3.5" />
-              <span>Color Palette</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab("exif")}
-              className={`py-2 px-3 border-b-2 transition-all cursor-pointer shrink-0 flex items-center gap-1.5 ${
-                activeTab === "exif"
-                  ? "border-primary text-primary font-bold"
-                  : "border-transparent text-foreground/60 hover:text-foreground"
-              }`}
-            >
-              <Camera className="h-3.5 w-3.5" />
-              <span>EXIF Camera Data</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab("compression")}
-              className={`py-2 px-3 border-b-2 transition-all cursor-pointer shrink-0 flex items-center gap-1.5 ${
-                activeTab === "compression"
-                  ? "border-primary text-primary font-bold"
-                  : "border-transparent text-foreground/60 hover:text-foreground"
-              }`}
-            >
-              <FileCheck className="h-3.5 w-3.5" />
-              <span>Compression Stats</span>
-            </button>
+        {/* Right Inspector Panel */}
+        <div className="lg:col-span-7 rounded-xl border border-border bg-card overflow-hidden">
+          {/* Tab Strip */}
+          <div
+            role="tablist"
+            aria-label="Pipeline telemetry tabs"
+            className="border-b border-border px-4 sm:px-6 flex gap-6 overflow-x-auto font-mono text-xs uppercase tracking-wider"
+          >
+            {TABS.map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  id={`sim-tab-${tab.id}`}
+                  role="tab"
+                  type="button"
+                  aria-selected={isActive}
+                  aria-controls={`sim-panel-${tab.id}`}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`py-3.5 border-b-2 transition-colors duration-150 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${
+                    isActive
+                      ? "border-primary text-primary font-semibold"
+                      : "border-transparent text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
           </div>
 
-          {/* Active Tab Content Area */}
-          <div className="p-6 rounded-2xl border border-foreground/15 bg-background/80 min-h-[280px]">
+          {/* Tab Panel Body */}
+          <div className="p-6 sm:p-8 min-h-[340px]">
             <AnimatePresence mode="wait">
-              {/* AI Vision Tags View */}
               {activeTab === "ai" && (
                 <motion.div
-                  key="ai"
-                  initial={{ opacity: 0, y: 10 }}
+                  key={`ai-${selectedPhoto.id}`}
+                  id="sim-panel-ai"
+                  role="tabpanel"
+                  aria-labelledby="sim-tab-ai"
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  className="space-y-4"
-                >
-                  <div className="flex items-center justify-between text-xs font-mono">
-                    <span className="text-foreground/60 uppercase tracking-widest">
-                      Model: @cf/openai/clip-vit-base-patch32
-                    </span>
-                    <span className="text-primary font-semibold">
-                      Threshold: &gt; 0.15
-                    </span>
-                  </div>
-
-                  <div className="space-y-3">
-                    {selectedPhoto.aiTags.map((item) => (
-                      <div key={item.tag} className="space-y-1.5">
-                        <div className="flex items-center justify-between text-xs font-mono">
-                          <span className="text-foreground font-semibold uppercase tracking-wider">
-                            #{item.tag}
-                          </span>
-                          <span className="text-foreground/60">{item.confidence}% confidence</span>
-                        </div>
-                        <div className="h-2 w-full bg-foreground/10 rounded-full overflow-hidden">
-                          <motion.div
-                            initial={{ width: 0 }}
-                            animate={{ width: `${item.confidence}%` }}
-                            transition={{ duration: 0.6, ease: "easeOut" }}
-                            className="h-full bg-gradient-to-r from-primary/70 to-primary rounded-full"
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </motion.div>
-              )}
-
-              {/* Color Palette View */}
-              {activeTab === "palette" && (
-                <motion.div
-                  key="palette"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
+                  exit={shouldReduceMotion ? undefined : { opacity: 0, y: -6 }}
+                  transition={{ duration: 0.16 }}
                   className="space-y-6"
                 >
-                  <div className="text-xs font-mono text-foreground/70 leading-relaxed">
-                    Extracted via Sharp downsampling (5x5 matrix pixel clusters). Click any color circle to copy hex code to clipboard.
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-border font-mono text-xs">
+                    <span className="text-muted-foreground">
+                      @cf/meta/llama-3.2-11b-vision-instruct
+                    </span>
+                    <span className="tabular-nums text-foreground font-medium">
+                      {typeof selectedPhoto.score === "number"
+                        ? `Score ${selectedPhoto.score.toFixed(1)} / 10`
+                        : "Unscored"}
+                    </span>
                   </div>
 
-                  {/* Swatches Grid */}
-                  <div className="grid grid-cols-5 gap-3">
-                    {selectedPhoto.colors.map((hex) => (
-                      <button
-                        key={hex}
-                        onClick={() => copyToClipboard(hex)}
-                        className="group flex flex-col items-center gap-2 p-2 rounded-xl border border-foreground/10 hover:border-primary transition-all cursor-pointer"
-                      >
-                        <div
-                          className="size-12 rounded-full border border-black/20 shadow-inner transition-transform group-hover:scale-110 flex items-center justify-center text-white"
-                          style={{ backgroundColor: hex }}
-                        >
-                          {copiedHex === hex ? (
-                            <Check className="h-4 w-4 drop-shadow" />
-                          ) : (
-                            <Copy className="h-4 w-4 opacity-0 group-hover:opacity-100 transition-opacity drop-shadow" />
-                          )}
-                        </div>
-                        <span className="text-[10px] font-mono text-foreground/80 uppercase font-semibold">
-                          {hex}
+                  <p className="text-sm text-foreground/85 font-sans leading-relaxed max-w-[65ch]">
+                    {selectedPhoto.description ||
+                      "No vision description was stored for this frame."}
+                  </p>
+
+                  {scorePct !== null && (
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-muted-foreground tabular-nums">
+                        <span>Curatorial Quality Score</span>
+                        <span className="text-foreground font-medium">
+                          {selectedPhoto.score?.toFixed(1)} / 10
                         </span>
-                      </button>
-                    ))}
+                      </div>
+                      <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-primary rounded-full transition-all duration-300"
+                          style={{ width: `${scorePct}%` }}
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="space-y-2">
+                    <div className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                      Indexed Tags
+                    </div>
+                    {selectedPhoto.tags.length > 0 ? (
+                      <div className="flex flex-wrap gap-2">
+                        {selectedPhoto.tags.map((tag) => (
+                          <span
+                            key={tag}
+                            className="rounded-full border border-border bg-background px-2.5 py-1 text-xs font-mono text-foreground/85"
+                          >
+                            #{tag}
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-xs font-mono text-muted-foreground">
+                        No tags indexed
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="space-y-2 pt-2 border-t border-border">
+                    <div className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                      Stored JSON Shape
+                    </div>
+                    <pre className="overflow-x-auto rounded-lg border border-border bg-background/80 p-3.5 font-mono text-[11px] leading-relaxed text-foreground/85">
+                      <code>{storedJsonPreview}</code>
+                    </pre>
                   </div>
                 </motion.div>
               )}
 
-              {/* EXIF Data View */}
+              {activeTab === "palette" && (
+                <motion.div
+                  key={`palette-${selectedPhoto.id}`}
+                  id="sim-panel-palette"
+                  role="tabpanel"
+                  aria-labelledby="sim-tab-palette"
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={shouldReduceMotion ? undefined : { opacity: 0, y: -6 }}
+                  transition={{ duration: 0.16 }}
+                  className="space-y-6"
+                >
+                  <p className="text-sm text-foreground/80 font-sans leading-relaxed max-w-[65ch]">
+                    Sharp resizes each upload to a{" "}
+                    <code className="font-mono text-xs text-primary">64×64</code> raw pixel
+                    buffer before{" "}
+                    <code className="font-mono text-xs text-primary">
+                      extractQuantizedPalette
+                    </code>{" "}
+                    clusters 5 representative hex swatches. Select any swatch to copy.
+                  </p>
+
+                  {selectedPhoto.colors.length > 0 ? (
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                      {selectedPhoto.colors.map((hex) => {
+                        const isCopied = copiedHex === hex;
+                        return (
+                          <button
+                            key={hex}
+                            type="button"
+                            onClick={() => copyToClipboard(hex)}
+                            className="group text-left rounded-lg border border-border bg-background p-2 space-y-2 hover:border-foreground/35 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                          >
+                            <div
+                              className="h-20 w-full rounded-md border border-foreground/10"
+                              style={{ backgroundColor: hex }}
+                            />
+                            <div className="flex items-center justify-between gap-1 font-mono text-[11px] tabular-nums">
+                              <span className="uppercase text-foreground font-medium">
+                                {isCopied ? "Copied" : hex}
+                              </span>
+                              {isCopied ? (
+                                <Check className="h-3 w-3 text-primary shrink-0" />
+                              ) : (
+                                <Copy className="h-3 w-3 text-muted-foreground group-hover:text-foreground transition-colors shrink-0" />
+                              )}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <p className="text-xs font-mono text-muted-foreground">
+                      No color swatches stored for this frame.
+                    </p>
+                  )}
+                </motion.div>
+              )}
+
               {activeTab === "exif" && (
                 <motion.div
-                  key="exif"
-                  initial={{ opacity: 0, y: 10 }}
+                  key={`exif-${selectedPhoto.id}`}
+                  id="sim-panel-exif"
+                  role="tabpanel"
+                  aria-labelledby="sim-tab-exif"
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  className="space-y-4 font-mono text-xs"
+                  exit={shouldReduceMotion ? undefined : { opacity: 0, y: -6 }}
+                  transition={{ duration: 0.16 }}
                 >
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="p-3.5 rounded-xl border border-foreground/10 bg-foreground/[0.02]">
-                      <div className="text-[10px] text-foreground/50 uppercase tracking-widest">Camera Body</div>
-                      <div className="font-bold text-foreground mt-1">{selectedPhoto.exif.camera}</div>
-                    </div>
-
-                    <div className="p-3.5 rounded-xl border border-foreground/10 bg-foreground/[0.02]">
-                      <div className="text-[10px] text-foreground/50 uppercase tracking-widest">Lens Optic</div>
-                      <div className="font-bold text-foreground mt-1">{selectedPhoto.exif.lens}</div>
-                    </div>
-
-                    <div className="p-3.5 rounded-xl border border-foreground/10 bg-foreground/[0.02]">
-                      <div className="text-[10px] text-foreground/50 uppercase tracking-widest">Focal Length & Aperture</div>
-                      <div className="font-bold text-foreground mt-1">{selectedPhoto.exif.focalLength} • {selectedPhoto.exif.aperture}</div>
-                    </div>
-
-                    <div className="p-3.5 rounded-xl border border-foreground/10 bg-foreground/[0.02]">
-                      <div className="text-[10px] text-foreground/50 uppercase tracking-widest">Shutter & ISO</div>
-                      <div className="font-bold text-foreground mt-1">{selectedPhoto.exif.shutter} • ISO {selectedPhoto.exif.iso}</div>
-                    </div>
-                  </div>
+                  <dl className="divide-y divide-border font-mono text-xs tabular-nums">
+                    {exifRows.map(([label, value]) => (
+                      <div
+                        key={label}
+                        className="py-3 flex items-baseline justify-between gap-4"
+                      >
+                        <dt className="uppercase tracking-wider text-muted-foreground">
+                          {label}
+                        </dt>
+                        <dd className="text-foreground font-medium text-right">{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
                 </motion.div>
               )}
 
-              {/* Compression View */}
-              {activeTab === "compression" && (
+              {activeTab === "encoding" && (
                 <motion.div
-                  key="compression"
-                  initial={{ opacity: 0, y: 10 }}
+                  key={`encoding-${selectedPhoto.id}`}
+                  id="sim-panel-encoding"
+                  role="tabpanel"
+                  aria-labelledby="sim-tab-encoding"
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  className="space-y-5 font-mono text-xs"
+                  exit={shouldReduceMotion ? undefined : { opacity: 0, y: -6 }}
+                  transition={{ duration: 0.16 }}
+                  className="space-y-6"
                 >
-                  <div className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 flex items-center justify-between text-emerald-600 dark:text-emerald-400">
-                    <div className="flex items-center gap-2">
-                      <Percent className="h-4 w-4" />
-                      <span className="font-semibold">Bandwidth Savings Rate</span>
-                    </div>
-                    <span className="font-bold text-lg">{selectedPhoto.compressionRatio}</span>
-                  </div>
+                  <p className="text-sm text-foreground/80 font-sans leading-relaxed max-w-[65ch]">
+                    Sharp measures exact source geometry before generating two WebP deliverables for Cloudflare R2, locking each gallery frame ahead of image download so page layouts never shift.
+                  </p>
 
-                  <div className="space-y-3 text-foreground/80">
-                    <div className="flex justify-between border-b border-foreground/10 pb-2">
-                      <span>Original RAW Format</span>
-                      <span className="font-bold">{selectedPhoto.rawSize}</span>
+                  <dl className="divide-y divide-border border-y border-border font-mono text-xs tabular-nums">
+                    <div className="py-3 flex items-baseline justify-between gap-4">
+                      <dt className="text-muted-foreground uppercase tracking-wider">
+                        Source Dimensions
+                      </dt>
+                      <dd className="text-foreground font-medium">
+                        {selectedPhoto.width > 0 && selectedPhoto.height > 0
+                          ? `${selectedPhoto.width} × ${selectedPhoto.height} px`
+                          : "Recorded at upload"}
+                      </dd>
                     </div>
-                    <div className="flex justify-between border-b border-foreground/10 pb-2">
-                      <span>Sharp WebP Output (2048px)</span>
-                      <span className="font-bold text-primary">{selectedPhoto.webpSize}</span>
+                    <div className="py-3 flex items-baseline justify-between gap-4">
+                      <dt className="text-muted-foreground uppercase tracking-wider">
+                        Main Exhibition WebP
+                      </dt>
+                      <dd className="text-primary font-medium">
+                        ≤ 2048px · 80% quality · Cloudflare R2
+                      </dd>
                     </div>
-                    <div className="flex justify-between border-b border-foreground/10 pb-2">
-                      <span>Timeline WebP Thumbnail (300px)</span>
-                      <span className="font-bold text-foreground/60">~38 KB</span>
+                    <div className="py-3 flex items-baseline justify-between gap-4">
+                      <dt className="text-muted-foreground uppercase tracking-wider">
+                        Timeline Thumbnail
+                      </dt>
+                      <dd className="text-foreground font-medium">
+                        ≤ 300px · 75% quality · Cloudflare R2
+                      </dd>
                     </div>
+                    <div className="py-3 flex items-baseline justify-between gap-4">
+                      <dt className="text-muted-foreground uppercase tracking-wider">
+                        Locked Aspect Ratio
+                      </dt>
+                      <dd className="text-foreground font-medium">
+                        {selectedPhoto.aspectRatio.toFixed(2)}
+                      </dd>
+                    </div>
+                  </dl>
+
+                  <div className="space-y-2">
+                    <div className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                      Viewport-Fit Frame Rule
+                    </div>
+                    <pre className="overflow-x-auto rounded-lg border border-border bg-background/80 p-3.5 font-mono text-[11px] leading-relaxed text-foreground/85">
+                      <code>{`width: min(100%, calc((100vh - 90px) * ${selectedPhoto.aspectRatio.toFixed(2)}))`}</code>
+                    </pre>
                   </div>
                 </motion.div>
               )}

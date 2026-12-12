@@ -57,7 +57,15 @@ export function Hero({
     }
   };
 
-  const coverPhoto = photos.find((p) => p.url === album.cover_image_url) || photos[0];
+  const coverIndex = photos.findIndex(
+    (p) =>
+      Boolean(album.cover_image_url) &&
+      (p.url === album.cover_image_url ||
+        p.thumbnail_url === album.cover_image_url ||
+        p.id === album.cover_image_url)
+  );
+  const selectedCoverIndex = coverIndex >= 0 ? coverIndex : 0;
+  const coverPhoto = photos[selectedCoverIndex] || photos[0];
   const albumPalette = (album.cover_color_palette && album.cover_color_palette.length > 0)
     ? album.cover_color_palette
     : (coverPhoto?.color_palette && coverPhoto.color_palette.length > 0)
@@ -181,8 +189,14 @@ export function Hero({
             }}
             onMouseEnter={() => setIsStageHovered(true)}
             onMouseLeave={() => setIsStageHovered(false)}
-            onClick={() => onPhotoSelect(0)}
-            className="p-2 rounded-3xl border bg-background/80 shadow-xl backdrop-blur-md transition-all duration-500 w-full aspect-[16/10] overflow-hidden cursor-pointer group/img"
+            onClick={() => {
+              if (photos.length > 0) {
+                onPhotoSelect(selectedCoverIndex);
+              }
+            }}
+            className={`p-2 rounded-3xl border bg-background/80 shadow-xl backdrop-blur-md transition-all duration-500 w-full aspect-[16/10] overflow-hidden group/img ${
+              photos.length > 0 ? "cursor-pointer" : "cursor-default"
+            }`}
           >
             <ProgressiveImage
               src={displayUrl}

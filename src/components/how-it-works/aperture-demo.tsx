@@ -1,133 +1,386 @@
 "use client";
 
-import { useState } from "react";
-import { motion } from "framer-motion";
-import { Aperture, Sun, Moon } from "lucide-react";
+import { useId, useState, useSyncExternalStore } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { useTheme } from "@/components/theme-provider";
+
+interface FStopConfig {
+  id: "f/1.4" | "f/2.8" | "f/5.6" | "f/11" | "f/22";
+  label: string;
+  openingPct: number;
+  irisRadius: number;
+  ringRotate: number;
+  chamberBg: string;
+  chamberInk: string;
+  chamberMuted: string;
+  targetTheme: "light" | "dark";
+  headline: string;
+  description: string;
+}
+
+const F_STOPS: FStopConfig[] = [
+  {
+    id: "f/1.4",
+    label: "F/1.4",
+    openingPct: 100,
+    irisRadius: 48,
+    ringRotate: 0,
+    chamberBg: "#faf8f5",
+    chamberInk: "#151618",
+    chamberMuted: "#5c606a",
+    targetTheme: "light",
+    headline: "F/1.4 Wide Open — Archival Matte",
+    description:
+      "Maximum aperture illumination mapped to warm Archival Matte (#faf8f5). Eight diaphragm leaves retract cleanly to the barrel rim for daylight gallery reading.",
+  },
+  {
+    id: "f/2.8",
+    label: "F/2.8",
+    openingPct: 72,
+    irisRadius: 37,
+    ringRotate: 12,
+    chamberBg: "#dcd6cb",
+    chamberInk: "#151618",
+    chamberMuted: "#4a4e57",
+    targetTheme: "light",
+    headline: "F/2.8 Stepped Down — Toned Paper",
+    description:
+      "One full stop narrower, gently softening bright paper glare while preserving open midtone separation across editorial prose and EXIF tables.",
+  },
+  {
+    id: "f/5.6",
+    label: "F/5.6",
+    openingPct: 48,
+    irisRadius: 27,
+    ringRotate: 24,
+    chamberBg: "#6c7078",
+    chamberInk: "#faf8f5",
+    chamberMuted: "#e5dfd5",
+    targetTheme: "light",
+    headline: "F/5.6 Mid-Stop — Neutral Equilibrium",
+    description:
+      "Optical midpoint between daylight matte and darkroom obsidian, balancing highlight luminance with dense shadow structure.",
+  },
+  {
+    id: "f/11",
+    label: "F/11",
+    openingPct: 26,
+    irisRadius: 17,
+    ringRotate: 36,
+    chamberBg: "#23262b",
+    chamberInk: "#f0ede6",
+    chamberMuted: "#8b909a",
+    targetTheme: "dark",
+    headline: "F/11 Deep Stop — Low-Glare Tray",
+    description:
+      "Narrowed iris reducing ambient spill so bright photograph highlights and dynamic series accents separate crisply from the frame.",
+  },
+  {
+    id: "f/22",
+    label: "F/22",
+    openingPct: 12,
+    irisRadius: 10,
+    ringRotate: 48,
+    chamberBg: "#0c0d0e",
+    chamberInk: "#f0ede6",
+    chamberMuted: "#8b909a",
+    targetTheme: "dark",
+    headline: "F/22 Stopped Down — Obsidian Darkroom",
+    description:
+      "Minimum stray light mapped to Obsidian Darkroom (#0c0d0e). Leaves close into a tight octagonal stop for focused low-light exhibition viewing.",
+  },
+];
+
+const BLADE_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315];
+const BARREL_TICKS = Array.from({ length: 24 }, (_, idx) => idx * 15);
+const emptySubscribe = () => () => {};
 
 export function ApertureDemo() {
-  const [fStop, setFStop] = useState<"f1.4" | "f22">("f1.4");
+  const { theme, setTheme } = useTheme();
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+  const [userStopId, setUserStopId] = useState<FStopConfig["id"] | null>(null);
+  const shouldReduceMotion = useReducedMotion();
+  const rawClipId = useId();
+  const barrelClipId = `aperture-barrel-${rawClipId.replace(/:/g, "")}`;
 
-  const isLight = fStop === "f1.4";
+  const liveTheme = mounted ? theme : "dark";
+  const selectedStopId = userStopId ?? (liveTheme === "light" ? "f/1.4" : "f/22");
+  const activeStop = F_STOPS.find((s) => s.id === selectedStopId) ?? F_STOPS[4];
+  const applyTargetTheme = activeStop.targetTheme;
+  const isAlreadyActivePolarity = liveTheme === applyTargetTheme;
+
+  const handleApplyToSite = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const nextTheme = isAlreadyActivePolarity
+      ? liveTheme === "dark"
+        ? "light"
+        : "dark"
+      : applyTargetTheme;
+
+    if (
+      typeof document !== "undefined" &&
+      "startViewTransition" in document &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      const endRadius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      );
+      const isCurrentlyLight = liveTheme === "light";
+
+      const transition = (document as unknown as {
+        startViewTransition: (cb: () => void) => { ready: Promise<void> };
+      }).startViewTransition(() => {
+        if (nextTheme === "dark") {
+          document.documentElement.classList.add("dark");
+        } else {
+          document.documentElement.classList.remove("dark");
+        }
+        setTheme(nextTheme);
+        setUserStopId(null);
+      });
+
+      transition.ready.then(() => {
+        const clipPath = [
+          `circle(0px at ${x}px ${y}px)`,
+          `circle(${endRadius}px at ${x}px ${y}px)`,
+        ];
+        document.documentElement.animate(
+          {
+            clipPath: isCurrentlyLight ? clipPath.slice().reverse() : clipPath,
+          },
+          {
+            duration: 400,
+            easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+            pseudoElement: isCurrentlyLight
+              ? "::view-transition-old(root)"
+              : "::view-transition-new(root)",
+          }
+        );
+      });
+    } else {
+      setTheme(nextTheme);
+      setUserStopId(null);
+    }
+  };
 
   return (
-    <div className="p-6 sm:p-8 rounded-3xl border border-foreground/15 bg-foreground/[0.015] space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-foreground/10 pb-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-primary font-semibold">
-            <Aperture className="h-4 w-4" />
-            <span>Interactive Optics Engine</span>
-          </div>
-          <h3 className="font-serif text-xl sm:text-2xl font-bold text-foreground">
-            Aperture Ring Morphing Theme Switcher
-          </h3>
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+      {/* Left Optical Chamber */}
+      <div
+        className="lg:col-span-5 rounded-2xl border border-border p-6 sm:p-8 flex flex-col items-center gap-6 transition-colors duration-300"
+        style={{
+          backgroundColor: activeStop.chamberBg,
+          color: activeStop.chamberInk,
+        }}
+      >
+        {/* 8-Blade Precision Diaphragm SVG */}
+        <div className="relative w-52 h-52 sm:w-60 sm:h-60 flex items-center justify-center">
+          <svg
+            viewBox="0 0 200 200"
+            className="w-full h-full"
+            role="img"
+            aria-label={`Camera aperture diaphragm set to ${activeStop.label}`}
+          >
+            <defs>
+              <clipPath id={barrelClipId}>
+                <circle cx="100" cy="100" r="64" />
+              </clipPath>
+            </defs>
+
+            {/* Outer Lens Barrel & Calibration Ticks */}
+            <circle
+              cx="100"
+              cy="100"
+              r="90"
+              fill="none"
+              stroke="currentColor"
+              strokeOpacity="0.22"
+              strokeWidth="1.25"
+            />
+            <circle
+              cx="100"
+              cy="100"
+              r="72"
+              fill="none"
+              stroke="currentColor"
+              strokeOpacity="0.16"
+              strokeWidth="1"
+            />
+
+            {BARREL_TICKS.map((deg) => (
+              <line
+                key={deg}
+                x1="100"
+                y1="12"
+                x2="100"
+                y2={deg % 45 === 0 ? "20" : "16"}
+                stroke="currentColor"
+                strokeOpacity={deg % 45 === 0 ? "0.45" : "0.2"}
+                strokeWidth={deg % 45 === 0 ? "1.4" : "1"}
+                transform={`rotate(${deg} 100 100)`}
+              />
+            ))}
+
+            {/* 8 Overlapping Iris Leaves */}
+            <g clipPath={`url(#${barrelClipId})`}>
+              <motion.g
+                animate={{ rotate: activeStop.ringRotate }}
+                transition={
+                  shouldReduceMotion
+                    ? { duration: 0 }
+                    : { type: "spring", stiffness: 160, damping: 22 }
+                }
+                style={{ transformOrigin: "100px 100px" }}
+              >
+                {BLADE_ANGLES.map((angle) => (
+                  <g key={angle} transform={`translate(100 100) rotate(${angle})`}>
+                    <motion.path
+                      d="M 0 -42 L 85 -18 L 85 85 L 0 85 Z"
+                      fill="currentColor"
+                      fillOpacity={0.14}
+                      stroke="currentColor"
+                      strokeOpacity={0.55}
+                      strokeWidth="1"
+                      animate={{ x: activeStop.irisRadius }}
+                      transition={
+                        shouldReduceMotion
+                          ? { duration: 0 }
+                          : { type: "spring", stiffness: 180, damping: 22 }
+                      }
+                    />
+                  </g>
+                ))}
+              </motion.g>
+            </g>
+
+            {/* Inner Lens Mount Ring */}
+            <circle
+              cx="100"
+              cy="100"
+              r="64"
+              fill="none"
+              stroke="currentColor"
+              strokeOpacity="0.38"
+              strokeWidth="1.5"
+            />
+          </svg>
         </div>
 
-        {/* F-Stop Control Toggle Buttons (Matching UI 2-state toggle) */}
-        <div className="flex items-center gap-1.5 p-1 rounded-2xl border border-foreground/15 bg-background font-mono text-xs">
-          <button
-            onClick={() => setFStop("f1.4")}
-            className={`px-3.5 py-2 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 ${
-              isLight
-                ? "bg-primary text-white font-bold shadow"
-                : "text-foreground/70 hover:text-foreground"
-            }`}
+        {/* Interactive F-Stop Dial Strip */}
+        <div className="w-full space-y-3">
+          <div
+            className="flex items-center justify-between gap-1 p-1 rounded-full border"
+            style={{ borderColor: "currentColor", borderWidth: "1px", opacity: 0.9 }}
+            role="group"
+            aria-label="F-stop aperture selector"
           >
-            <Sun className="h-3.5 w-3.5" />
-            <span>F/1.4 (Light Mode)</span>
-          </button>
+            {F_STOPS.map((stop) => {
+              const isSelected = stop.id === activeStop.id;
+              return (
+                <button
+                  key={stop.id}
+                  type="button"
+                  onClick={() => setUserStopId(stop.id)}
+                  aria-pressed={isSelected}
+                  className="flex-1 py-1.5 px-2 rounded-full font-mono text-[11px] tabular-nums transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                  style={
+                    isSelected
+                      ? {
+                          backgroundColor: activeStop.chamberInk,
+                          color: activeStop.chamberBg,
+                          fontWeight: 600,
+                        }
+                      : {
+                          backgroundColor: "transparent",
+                          color: activeStop.chamberInk,
+                          opacity: 0.72,
+                        }
+                  }
+                >
+                  {stop.label}
+                </button>
+              );
+            })}
+          </div>
 
-          <button
-            onClick={() => setFStop("f22")}
-            className={`px-3.5 py-2 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 ${
-              !isLight
-                ? "bg-primary text-white font-bold shadow"
-                : "text-foreground/70 hover:text-foreground"
-            }`}
+          <div
+            className="flex items-center justify-between font-mono text-[11px] tabular-nums px-1"
+            style={{ color: activeStop.chamberMuted }}
           >
-            <Moon className="h-3.5 w-3.5" />
-            <span>F/22 (Dark Mode)</span>
-          </button>
+            <span>Iris Opening: {activeStop.openingPct}%</span>
+            <span>Surface: {activeStop.chamberBg}</span>
+          </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        {/* Left Column: Interactive Lens Aperture SVG Diagram (5 Cols) */}
-        <div className="lg:col-span-5 flex flex-col items-center justify-center p-8 rounded-2xl border border-foreground/10 bg-background relative overflow-hidden">
-          <div className="relative size-48 sm:size-56 flex items-center justify-center">
-            {/* Outer Lens Barrel Ring */}
-            <div className="absolute inset-0 rounded-full border-2 border-foreground/30 border-dashed animate-[spin_60s_linear_infinite]" />
-            <div className="absolute inset-2 rounded-full border border-foreground/20" />
-
-            {/* Morphing Blades Container */}
-            <motion.div
-              animate={{ rotate: isLight ? 0 : 45 }}
-              transition={{ type: "spring", stiffness: 120, damping: 15 }}
-              className="relative size-36 sm:size-40 flex items-center justify-center"
-            >
-              {[0, 60, 120, 180, 240, 300].map((angle, idx) => (
-                <motion.div
-                  key={idx}
-                  animate={{ scale: isLight ? 1.0 : 0.45 }}
-                  transition={{ type: "spring", stiffness: 140, damping: 18 }}
-                  style={{ transformOrigin: "center center" }}
-                  className="absolute"
-                >
-                  <svg
-                    width="60"
-                    height="60"
-                    viewBox="0 0 60 60"
-                    className="text-foreground/80 fill-current"
-                    style={{ transform: `rotate(${angle}deg) translate(20px, 0)` }}
-                  >
-                    <path d="M0 0 L40 10 L30 50 Z" opacity="0.85" />
-                  </svg>
-                </motion.div>
-              ))}
-            </motion.div>
-
-            {/* Central Iris Light Beam */}
-            <div className="absolute size-8 rounded-full bg-primary/20 border border-primary blur-xs flex items-center justify-center" />
-          </div>
-
-          <div className="mt-4 font-mono text-xs text-foreground/60 uppercase tracking-widest text-center">
-            Lens Iris State: <span className="text-primary font-bold">{fStop.toUpperCase()}</span>
-          </div>
+      {/* Right Editorial Explanation */}
+      <div className="lg:col-span-7 space-y-6">
+        <div className="space-y-3">
+          <h3 className="font-serif text-2xl sm:text-3xl font-bold text-foreground">
+            {activeStop.headline}
+          </h3>
+          <p className="text-sm sm:text-base text-foreground/80 font-sans leading-relaxed max-w-[65ch]">
+            {activeStop.description} Viewing a photograph on sunlit paper demands a different surround than inspecting highlights in a darkened room—so the header <code className="font-mono text-xs text-primary">ApertureToggle</code> trades a generic sun/moon switch for an 8-blade iris ring and a 400ms radial <code className="font-mono text-xs text-primary">document.startViewTransition</code> ripple anchored to the lens center.
+          </p>
         </div>
 
-        {/* Right Column: Optics Explanation (7 Cols) */}
-        <div className="lg:col-span-7 space-y-4">
-          <div className="space-y-2">
-            <div className="text-xs font-mono uppercase tracking-widest text-primary font-semibold">
-              Photographic Metaphor in Code
+        {/* Hairline Polarity Reference Rows */}
+        <div className="border-y border-border divide-y divide-border font-mono text-xs">
+          <button
+            type="button"
+            onClick={() => setUserStopId("f/1.4")}
+            className={`w-full py-3.5 px-2 flex items-center justify-between gap-4 text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${
+              activeStop.id === "f/1.4" ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <div className="flex items-center gap-3">
+              <span
+                className="size-3.5 rounded-full border border-foreground/25 shrink-0"
+                style={{ backgroundColor: "#faf8f5" }}
+              />
+              <span className="font-semibold text-foreground">F/1.4 · Archival Matte</span>
             </div>
-            <h4 className="font-serif text-xl sm:text-2xl font-bold text-foreground">
-              {isLight ? "F/1.4 Wide Aperture — Maximum Light Intake" : "F/22 Pin-Hole Aperture — High Contrast Shadow Density"}
-            </h4>
-          </div>
+            <span className="tabular-nums">#faf8f5 · Light Mode</span>
+          </button>
 
-          <p className="text-xs sm:text-sm text-foreground/80 font-sans leading-relaxed">
-            Rather than using a generic theme toggle button, the site&apos;s header implements an interactive camera aperture lens ring. Toggling between Light and Dark modes triggers a smooth 45-degree rotation and scale interpolation of SVG iris blades, mirroring physical camera optics.
-          </p>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 font-mono text-xs pt-2">
-            <div className={`p-3.5 rounded-xl border transition-all ${isLight ? "border-primary bg-primary/10" : "border-foreground/10 bg-foreground/[0.02]"}`}>
-              <div className="text-[10px] text-primary font-semibold uppercase tracking-widest">
-                F/1.4 Light Mode
-              </div>
-              <div className="text-foreground/80 mt-1">
-                Wide open iris aperture, maximum luminance, subtle shadow depth.
-              </div>
+          <button
+            type="button"
+            onClick={() => setUserStopId("f/22")}
+            className={`w-full py-3.5 px-2 flex items-center justify-between gap-4 text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${
+              activeStop.id === "f/22" ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <div className="flex items-center gap-3">
+              <span
+                className="size-3.5 rounded-full border border-foreground/25 shrink-0"
+                style={{ backgroundColor: "#0c0d0e" }}
+              />
+              <span className="font-semibold text-foreground">F/22 · Obsidian Darkroom</span>
             </div>
+            <span className="tabular-nums">#0c0d0e · Dark Mode</span>
+          </button>
+        </div>
 
-            <div className={`p-3.5 rounded-xl border transition-all ${!isLight ? "border-primary bg-primary/10" : "border-foreground/10 bg-foreground/[0.02]"}`}>
-              <div className="text-[10px] text-primary font-semibold uppercase tracking-widest">
-                F/22 Dark Mode
-              </div>
-              <div className="text-foreground/80 mt-1">
-                Small pin-point aperture stop, deep chiaroscuro black values.
-              </div>
-            </div>
-          </div>
+        <div className="flex flex-wrap items-center gap-4">
+          <button
+            type="button"
+            onClick={handleApplyToSite}
+            className="inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-foreground text-background text-xs font-mono uppercase tracking-widest font-semibold hover:opacity-90 active:translate-y-px transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            {isAlreadyActivePolarity
+              ? `Switch Site to ${liveTheme === "dark" ? "F/1.4 Light" : "F/22 Dark"}`
+              : `Apply ${applyTargetTheme === "light" ? "F/1.4 Light" : "F/22 Dark"} to Site`}
+          </button>
+          <span className="font-mono text-xs text-muted-foreground">
+            Active site theme: {liveTheme === "light" ? "F/1.4 Light" : "F/22 Dark"}
+          </span>
         </div>
       </div>
     </div>

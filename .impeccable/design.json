@@ -1,0 +1,427 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-12T15:00:00Z",
+  "title": "Design System: Dani's Stills",
+  "extensions": {
+    "colorMeta": {
+      "darkroom-cobalt": {
+        "role": "primary",
+        "displayName": "Darkroom Cobalt",
+        "canonical": "#6184D8",
+        "tonalRamp": [
+          "oklch(16% 0.045 264)",
+          "oklch(26% 0.075 264)",
+          "oklch(38% 0.110 264)",
+          "oklch(50% 0.140 264)",
+          "oklch(62% 0.145 264)",
+          "oklch(74% 0.115 264)",
+          "oklch(86% 0.065 264)",
+          "oklch(95% 0.025 264)"
+        ]
+      },
+      "safelight-coral": {
+        "role": "secondary",
+        "displayName": "Safelight Coral",
+        "canonical": "#E2856E",
+        "tonalRamp": [
+          "oklch(16% 0.045 28)",
+          "oklch(28% 0.075 28)",
+          "oklch(42% 0.105 28)",
+          "oklch(56% 0.125 28)",
+          "oklch(70% 0.132 28)",
+          "oklch(80% 0.095 28)",
+          "oklch(89% 0.050 28)",
+          "oklch(95% 0.020 28)"
+        ]
+      },
+      "archival-matte": {
+        "role": "neutral",
+        "displayName": "Archival Matte",
+        "canonical": "#faf8f5",
+        "tonalRamp": [
+          "oklch(15% 0.004 80)",
+          "oklch(25% 0.005 80)",
+          "oklch(38% 0.006 80)",
+          "oklch(52% 0.007 80)",
+          "oklch(66% 0.007 80)",
+          "oklch(80% 0.007 80)",
+          "oklch(92% 0.006 80)",
+          "oklch(98% 0.005 80)"
+        ]
+      },
+      "parchment-card": {
+        "role": "neutral",
+        "displayName": "Parchment Card",
+        "canonical": "#f1ede5",
+        "tonalRamp": [
+          "oklch(15% 0.006 82)",
+          "oklch(25% 0.008 82)",
+          "oklch(38% 0.010 82)",
+          "oklch(52% 0.011 82)",
+          "oklch(66% 0.012 82)",
+          "oklch(80% 0.012 82)",
+          "oklch(90% 0.011 82)",
+          "oklch(95% 0.010 82)"
+        ]
+      },
+      "linen-muted": {
+        "role": "neutral",
+        "displayName": "Linen Muted",
+        "canonical": "#e5dfd5",
+        "tonalRamp": [
+          "oklch(15% 0.007 78)",
+          "oklch(25% 0.009 78)",
+          "oklch(38% 0.012 78)",
+          "oklch(52% 0.014 78)",
+          "oklch(66% 0.015 78)",
+          "oklch(78% 0.015 78)",
+          "oklch(89% 0.014 78)",
+          "oklch(95% 0.009 78)"
+        ]
+      },
+      "graphite-ink": {
+        "role": "neutral",
+        "displayName": "Graphite Ink",
+        "canonical": "#151618",
+        "tonalRamp": [
+          "oklch(14% 0.005 260)",
+          "oklch(20% 0.005 260)",
+          "oklch(32% 0.006 260)",
+          "oklch(46% 0.006 260)",
+          "oklch(60% 0.006 260)",
+          "oklch(74% 0.005 260)",
+          "oklch(86% 0.004 260)",
+          "oklch(95% 0.003 260)"
+        ]
+      },
+      "slate-caption": {
+        "role": "neutral",
+        "displayName": "Slate Caption",
+        "canonical": "#5c606a",
+        "tonalRamp": [
+          "oklch(15% 0.008 262)",
+          "oklch(26% 0.011 262)",
+          "oklch(38% 0.014 262)",
+          "oklch(49% 0.016 262)",
+          "oklch(62% 0.014 262)",
+          "oklch(75% 0.011 262)",
+          "oklch(87% 0.007 262)",
+          "oklch(95% 0.004 262)"
+        ]
+      },
+      "obsidian-darkroom": {
+        "role": "neutral",
+        "displayName": "Obsidian Darkroom",
+        "canonical": "#0c0d0e",
+        "tonalRamp": [
+          "oklch(12% 0.004 240)",
+          "oklch(16% 0.004 240)",
+          "oklch(26% 0.005 240)",
+          "oklch(40% 0.005 240)",
+          "oklch(55% 0.005 240)",
+          "oklch(70% 0.004 240)",
+          "oklch(84% 0.003 240)",
+          "oklch(95% 0.002 240)"
+        ]
+      },
+      "darkroom-tray": {
+        "role": "neutral",
+        "displayName": "Darkroom Tray",
+        "canonical": "#131518",
+        "tonalRamp": [
+          "oklch(14% 0.006 250)",
+          "oklch(19% 0.007 250)",
+          "oklch(30% 0.008 250)",
+          "oklch(44% 0.008 250)",
+          "oklch(58% 0.007 250)",
+          "oklch(72% 0.006 250)",
+          "oklch(85% 0.004 250)",
+          "oklch(95% 0.003 250)"
+        ]
+      },
+      "charcoal-muted": {
+        "role": "neutral",
+        "displayName": "Charcoal Muted",
+        "canonical": "#1b1e22",
+        "tonalRamp": [
+          "oklch(15% 0.007 252)",
+          "oklch(23% 0.008 252)",
+          "oklch(34% 0.009 252)",
+          "oklch(48% 0.009 252)",
+          "oklch(62% 0.008 252)",
+          "oklch(76% 0.006 252)",
+          "oklch(88% 0.004 252)",
+          "oklch(95% 0.003 252)"
+        ]
+      },
+      "silver-paper": {
+        "role": "neutral",
+        "displayName": "Silver Paper",
+        "canonical": "#f0ede6",
+        "tonalRamp": [
+          "oklch(15% 0.005 84)",
+          "oklch(25% 0.007 84)",
+          "oklch(38% 0.009 84)",
+          "oklch(52% 0.010 84)",
+          "oklch(66% 0.010 84)",
+          "oklch(80% 0.010 84)",
+          "oklch(90% 0.009 84)",
+          "oklch(95% 0.008 84)"
+        ]
+      },
+      "ash-caption": {
+        "role": "neutral",
+        "displayName": "Ash Caption",
+        "canonical": "#8b909a",
+        "tonalRamp": [
+          "oklch(15% 0.008 258)",
+          "oklch(26% 0.010 258)",
+          "oklch(39% 0.012 258)",
+          "oklch(52% 0.014 258)",
+          "oklch(65% 0.015 258)",
+          "oklch(77% 0.012 258)",
+          "oklch(88% 0.008 258)",
+          "oklch(95% 0.004 258)"
+        ]
+      },
+      "signal-crimson": {
+        "role": "semantic",
+        "displayName": "Signal Crimson",
+        "canonical": "#dc2626",
+        "tonalRamp": [
+          "oklch(16% 0.065 27)",
+          "oklch(28% 0.115 27)",
+          "oklch(42% 0.165 27)",
+          "oklch(57% 0.215 27)",
+          "oklch(67% 0.185 27)",
+          "oklch(78% 0.130 27)",
+          "oklch(88% 0.070 27)",
+          "oklch(95% 0.030 27)"
+        ]
+      },
+      "darkroom-crimson": {
+        "role": "semantic",
+        "displayName": "Darkroom Crimson",
+        "canonical": "#ef4444",
+        "tonalRamp": [
+          "oklch(16% 0.065 26)",
+          "oklch(29% 0.115 26)",
+          "oklch(44% 0.165 26)",
+          "oklch(62% 0.210 26)",
+          "oklch(70% 0.175 26)",
+          "oklch(80% 0.120 26)",
+          "oklch(89% 0.065 26)",
+          "oklch(95% 0.025 26)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Exhibition hero titles (h1) in Playfair Display."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Brand wordmark (DANI'S STILLS) and editorial section headings in Playfair Display."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Component headers (CardTitle, DialogTitle) and button labels in Geist."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Album descriptions, narrative paragraphs (max-w-xl measure), and form text in Geist."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase navigation links, f-stop aperture readouts, metadata rows, and primary pill CTAs in Geist Mono."
+      },
+      "micro": {
+        "displayName": "Micro",
+        "purpose": "Palette pill prefix, VISUAL ARCHIVE subtitle, copy tooltips, and hover EXIF film badges in Geist Mono."
+      }
+    },
+    "shadows": [
+      {
+        "name": "orb-idle",
+        "value": "0 0 12px color-mix(in srgb, var(--primary) 70%, transparent)",
+        "purpose": "Subtle indicator glow for resting status orbs (--shadow-orb-idle)."
+      },
+      {
+        "name": "orb-thinking",
+        "value": "0 0 16px color-mix(in srgb, var(--primary) 80%, transparent)",
+        "purpose": "Elevated status orb glow during active processing (--shadow-orb-thinking)."
+      },
+      {
+        "name": "glass-card-hover",
+        "value": "0 12px 30px -10px rgba(0, 0, 0, 0.5)",
+        "purpose": "Hover elevation for .glass-card-hover floating panels with -1px lift."
+      },
+      {
+        "name": "hero-stage-rest",
+        "value": "0 20px 40px rgba(0, 0, 0, 0.3)",
+        "purpose": "Ambient stage depth beneath the featured hero cover frame at rest."
+      },
+      {
+        "name": "pill-micro",
+        "value": "0 1px 2px rgba(0, 0, 0, 0.05)",
+        "purpose": "Minimal grounding beneath the floating ColorPalettePill."
+      }
+    ],
+    "motion": [
+      {
+        "name": "theme-transition",
+        "value": "250ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Synchronized color, background, and border transition across layout elements."
+      },
+      {
+        "name": "aperture-ripple",
+        "value": "400ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Radial clip-path view transition expanding from the ApertureToggle center."
+      },
+      {
+        "name": "lens-rotate",
+        "value": "400ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Aperture blade rotation and inner opening dilation on theme toggle."
+      },
+      {
+        "name": "glass-hover",
+        "value": "300ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Smooth border brighten and -1px lift on .glass-card-hover surfaces."
+      },
+      {
+        "name": "palette-spring",
+        "value": "spring(stiffness: 300-400, damping: 25-30)",
+        "purpose": "Expandable ColorPalettePill drawer and staggered color swatch reveal."
+      },
+      {
+        "name": "photo-reveal-spring",
+        "value": "spring(stiffness: 50, damping: 20)",
+        "purpose": "Viewport-triggered PhotoCard entrance glide."
+      },
+      {
+        "name": "film-grain-loop",
+        "value": "800ms steps(5) infinite",
+        "purpose": "Subtle analog SVG grain animation overlay (.grain)."
+      }
+    ],
+    "breakpoints": [
+      { "name": "xs", "value": "380px" },
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Default Base UI action button for primary admin and form submissions.",
+      "html": "<button class=\"ds-btn-primary\">Publish Series</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid transparent; background: #6184D8; color: #faf8f5; font-family: Geist, system-ui, sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: background-color 150ms ease, transform 100ms ease, box-shadow 150ms ease; outline: none; } .ds-btn-primary:hover { background: rgba(97, 132, 216, 0.8); } .ds-btn-primary:focus-visible { box-shadow: 0 0 0 3px rgba(97, 132, 216, 0.5); } .ds-btn-primary:active { transform: translateY(1px); } .ds-btn-primary:disabled { opacity: 0.5; pointer-events: none; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary archival action button framed with a 1px hairline border.",
+      "html": "<button class=\"ds-btn-outline\">Cancel Edit</button>",
+      "css": ".ds-btn-outline { display: inline-flex; align-items: center; justify-content: center; height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid rgba(21, 22, 24, 0.12); background: #faf8f5; color: #151618; font-family: Geist, system-ui, sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: background-color 150ms ease, transform 100ms ease, box-shadow 150ms ease; outline: none; } .ds-btn-outline:hover { background: #e5dfd5; } .ds-btn-outline:focus-visible { border-color: #6184D8; box-shadow: 0 0 0 3px rgba(97, 132, 216, 0.5); } .ds-btn-outline:active { transform: translateY(1px); }"
+    },
+    {
+      "name": "Editorial CTA Pill",
+      "kind": "button",
+      "refersTo": "button-cta-pill",
+      "description": "High-contrast hero call-to-action pill pairing inverted ink with mono uppercase tracking.",
+      "html": "<button class=\"ds-cta-pill\"><span>Explore Series Stills</span><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m6 9 6 6 6-6\"/></svg></button>",
+      "css": ".ds-cta-pill { display: inline-flex; align-items: center; gap: 10px; padding: 14px 28px; border-radius: 9999px; border: none; background: #151618; color: #faf8f5; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15); cursor: pointer; transition: opacity 200ms ease, transform 150ms ease; outline: none; } .ds-cta-pill:hover { opacity: 0.92; } .ds-cta-pill:focus-visible { box-shadow: 0 0 0 3px rgba(97, 132, 216, 0.5); } .ds-cta-pill:active { transform: translateY(1px); }"
+    },
+    {
+      "name": "Archival Card",
+      "kind": "card",
+      "refersTo": "card-archival",
+      "description": "Flat tonal parchment container with hairline ring separation and muted footer.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-head\"><div class=\"ds-card-title\">Kyoto Film Roll 04</div><div class=\"ds-card-desc\">35mm • Portra 400 • 24 frames</div></div><div class=\"ds-card-foot\">Ready for exhibition</div></div>",
+      "css": ".ds-card { display: flex; flex-direction: column; gap: 16px; border-radius: 12px; background: #f1ede5; color: #151618; padding-top: 16px; border: 1px solid rgba(21, 22, 24, 0.1); overflow: hidden; font-family: Geist, system-ui, sans-serif; transition: border-color 200ms ease; } .ds-card:hover { border-color: rgba(21, 22, 24, 0.22); } .ds-card-head { padding: 0 16px; display: flex; flex-direction: column; gap: 4px; } .ds-card-title { font-size: 16px; font-weight: 500; line-height: 1.375; } .ds-card-desc { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12px; color: #5c606a; } .ds-card-foot { padding: 12px 16px; border-top: 1px solid rgba(21, 22, 24, 0.1); background: rgba(229, 223, 213, 0.5); font-size: 12px; color: #5c606a; }"
+    },
+    {
+      "name": "Base Input",
+      "kind": "input",
+      "refersTo": "input-base",
+      "description": "Compact 32px technical field with hairline border and cobalt focus ring.",
+      "html": "<input class=\"ds-input\" type=\"text\" placeholder=\"35mm • f/2.8 • ISO 400\" />",
+      "css": ".ds-input { width: 100%; height: 32px; border-radius: 8px; border: 1px solid rgba(21, 22, 24, 0.16); background: transparent; color: #151618; padding: 4px 10px; font-family: Geist, system-ui, sans-serif; font-size: 14px; outline: none; transition: border-color 150ms ease, box-shadow 150ms ease; } .ds-input::placeholder { color: #5c606a; } .ds-input:hover { border-color: rgba(21, 22, 24, 0.3); } .ds-input:focus-visible { border-color: #6184D8; box-shadow: 0 0 0 3px rgba(97, 132, 216, 0.5); } .ds-input:active { border-color: #6184D8; } .ds-input:disabled { opacity: 0.5; background: rgba(21, 22, 24, 0.06); cursor: not-allowed; }"
+    },
+    {
+      "name": "Exhibition Navigation Bar",
+      "kind": "nav",
+      "refersTo": "nav-header",
+      "description": "Sticky frosted-glass header uniting serif wordmark and uppercase mono route links.",
+      "html": "<header class=\"ds-nav\"><div class=\"ds-nav-brand\"><span class=\"ds-nav-title\">DANI'S STILLS</span><span class=\"ds-nav-sub\">VISUAL ARCHIVE</span></div><nav class=\"ds-nav-links\"><a class=\"ds-nav-link ds-nav-active\" href=\"#\">Exhibition</a><a class=\"ds-nav-link\" href=\"#\">Spatial Index</a><a class=\"ds-nav-link\" href=\"#\">About</a></nav></header>",
+      "css": ".ds-nav { display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 0 24px; background: rgba(250, 248, 245, 0.85); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(21, 22, 24, 0.1); color: #151618; } .ds-nav-brand { display: flex; flex-direction: column; } .ds-nav-title { font-family: 'Playfair Display', Georgia, serif; font-size: 16px; font-weight: 700; letter-spacing: 0.05em; } .ds-nav-sub { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 9px; letter-spacing: 0.18em; color: rgba(21, 22, 24, 0.55); } .ds-nav-links { display: flex; gap: 20px; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; } .ds-nav-link { position: relative; padding: 4px 0; color: rgba(21, 22, 24, 0.7); text-decoration: none; transition: color 200ms ease; outline: none; } .ds-nav-link:hover { color: #151618; } .ds-nav-link:focus-visible { box-shadow: 0 0 0 2px #6184D8; border-radius: 4px; } .ds-nav-link:active { opacity: 0.75; } .ds-nav-active { color: #6184D8; font-weight: 700; } .ds-nav-active::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 9999px; background: #6184D8; }"
+    },
+    {
+      "name": "Color Palette Pill",
+      "kind": "chip",
+      "refersTo": "palette-pill",
+      "description": "Frosted pill displaying an album's extracted chromatic gradient and expandable swatches.",
+      "html": "<button class=\"ds-palette-pill\" type=\"button\"><span class=\"ds-palette-label\">PALETTE</span><span class=\"ds-palette-bar\"></span><span class=\"ds-palette-dots\"><span class=\"ds-dot\" style=\"background:#6184D8\"></span><span class=\"ds-dot\" style=\"background:#E2856E\"></span><span class=\"ds-dot\" style=\"background:#151618\"></span></span></button>",
+      "css": ".ds-palette-pill { display: inline-flex; align-items: center; gap: 10px; padding: 6px 12px; border-radius: 9999px; border: 1px solid rgba(21, 22, 24, 0.1); background: rgba(250, 248, 245, 0.6); backdrop-filter: blur(12px); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); cursor: pointer; outline: none; transition: border-color 200ms ease, transform 150ms ease; } .ds-palette-pill:hover { border-color: rgba(21, 22, 24, 0.25); } .ds-palette-pill:focus-visible { box-shadow: 0 0 0 3px rgba(97, 132, 216, 0.45); } .ds-palette-pill:active { transform: scale(0.98); } .ds-palette-label { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.1em; color: rgba(21, 22, 24, 0.55); padding-right: 6px; border-right: 1px solid rgba(21, 22, 24, 0.12); } .ds-palette-bar { width: 40px; height: 16px; border-radius: 9999px; background: linear-gradient(to right, #6184D8, #E2856E, #151618); } .ds-palette-dots { display: inline-flex; gap: 6px; } .ds-dot { width: 16px; height: 16px; border-radius: 9999px; border: 1px solid rgba(21, 22, 24, 0.15); }"
+    },
+    {
+      "name": "Aperture Theme Toggle",
+      "kind": "custom",
+      "refersTo": "aperture-toggle",
+      "description": "Mechanical 8-blade lens ring paired with F/1.4 and F/22 theme state readout.",
+      "html": "<button class=\"ds-aperture\" type=\"button\" aria-label=\"Toggle theme\"><span class=\"ds-fstop\">F/1.4</span><span class=\"ds-ring\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9.5\"/><line x1=\"12\" y1=\"2.5\" x2=\"12\" y2=\"6.5\"/><line x1=\"21.5\" y1=\"12\" x2=\"17.5\" y2=\"12\"/><line x1=\"12\" y1=\"21.5\" x2=\"12\" y2=\"17.5\"/><line x1=\"2.5\" y1=\"12\" x2=\"6.5\" y2=\"12\"/><circle cx=\"12\" cy=\"12\" r=\"5.5\" fill=\"currentColor\" fill-opacity=\"0.1\"/></svg></span></button>",
+      "css": ".ds-aperture { display: inline-flex; align-items: center; gap: 12px; background: transparent; border: none; color: #151618; cursor: pointer; outline: none; padding: 2px; } .ds-fstop { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12px; font-weight: 500; letter-spacing: 0.1em; color: rgba(21, 22, 24, 0.8); } .ds-ring { width: 36px; height: 36px; border-radius: 9999px; border: 1px solid rgba(21, 22, 24, 0.25); background: rgba(250, 248, 245, 0.6); backdrop-filter: blur(4px); display: inline-flex; align-items: center; justify-content: center; transition: border-color 200ms ease, transform 300ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-aperture:hover .ds-ring { border-color: rgba(21, 22, 24, 0.55); transform: rotate(30deg); } .ds-aperture:focus-visible .ds-ring { box-shadow: 0 0 0 3px rgba(97, 132, 216, 0.5); } .ds-aperture:active .ds-ring { transform: scale(0.95) rotate(30deg); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Archival Darkroom",
+    "overview": "Dani's Stills treats a personal photography portfolio like an intimate physical exhibition paired with a precision optical darkroom. Photographs are the unquestioned protagonist; interface chrome recedes into warm archival paper in daylight and low-glare obsidian in darkroom mode, punctuated by subtle analog film grain and tactile camera-instrument cues such as f-stop aperture indicators (`F/1.4` and `F/22`), 35mm rangefinder corner reticles, and EXIF technical ledgers.\n\nEvery surface rejects generic SaaS chrome—no neon gradients, no heavy drop shadows, and no noisy status badges competing with still imagery. Color is disciplined and purposeful: system controls stay quiet in neutral matte tones while hero stages dynamically sample each series' own extracted color palette to illuminate the surrounding canvas without tinting the photograph itself.",
+    "keyCharacteristics": [
+      "Dual tactile polarity switching seamlessly between warm Archival Matte (`#faf8f5`) and Obsidian Darkroom (`#0c0d0e`) via a circular aperture view-transition.",
+      "Three-voice typographic discipline pairing editorial serif titles (`Playfair Display`), neutral sans prose (`Geist`), and uppercase technical metadata (`Geist Mono`).",
+      "Flat archival tonal layering across pages and panels, reserving frosted glass (`backdrop-filter: blur`) exclusively for floating controls, sticky navigation, and lightbox overlays.",
+      "Quiet optical craft details including a subtle SVG film-grain overlay, film-frame sprocket notches (`.film-notch`), and hover-revealed 35mm viewfinder brackets."
+    ],
+    "rules": [
+      {
+        "name": "The Archival & Darkroom Polarity Rule",
+        "body": "Never use sterile pure white (`#ffffff`) or pure black (`#000000`) for page canvases or cards; always use Archival Matte (`#faf8f5`) or Obsidian Darkroom (`#0c0d0e`) so photographs rest on paper-calibrated tones.",
+        "section": "colors"
+      },
+      {
+        "name": "The Extracted Accent Rule",
+        "body": "Dynamic album colors (`--hero-accent`, `--hero-secondary`) belong exclusively to exhibition hero atmospheres, rangefinder brackets, and palette pills—never override core system navigation or admin form tokens with per-photo colors.",
+        "section": "colors"
+      },
+      {
+        "name": "The EXIF Ledger Rule",
+        "body": "Technical metadata—focal length, aperture, shutter speed, ISO, photo counts, and coordinates—always renders in uppercase `Geist Mono` with wide tracking (`0.1em`–`0.2em`), never in sans or serif body copy.",
+        "section": "typography"
+      },
+      {
+        "name": "The Darkroom Glass Rule",
+        "body": "Keep standard cards, admin forms, and content sections flat on tonal parchment or darkroom trays; apply translucent backdrop blur (`backdrop-blur-md` to `backdrop-blur-lg`) only to sticky navigation, floating pills, aperture toggles, and lightbox/modal overlays.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use semantic CSS variables (`bg-background`, `text-foreground`, `bg-card`, `text-primary`) and existing `@base-ui/react` primitives in `src/components/ui/` so light (`#faf8f5`) and dark (`#0c0d0e`) themes stay synchronized.",
+      "Do keep `Playfair Display` for exhibition titles/wordmarks, `Geist` for readable prose/UI controls, and uppercase `Geist Mono` (`0.1em`–`0.2em` tracking) for EXIF specs, dates, and navigation labels.",
+      "Do preserve flat archival tonal layering on standard surfaces and reserve `backdrop-blur` glass effects strictly for sticky headers, floating pills, aperture toggles, and lightbox/dialog overlays.",
+      "Do honor `prefers-reduced-motion` on animated hero orbs, parallax `PhotoCard` transforms, and `ApertureToggle` view transitions, and include `data-lenis-prevent=\"true\"` on scrollable overlays.",
+      "Do maintain full-bleed photograph integrity with `ProgressiveImage`, anti-drag protection (`ImageGuard`), and `noai`/`noimageai` metadata headers."
+    ],
+    "donts": [
+      "Don't introduce generic SaaS chrome—no neon gradients, no heavy multi-layered drop shadows, and no noisy colored status badges competing with photographs.",
+      "Don't use pure `#ffffff` or `#000000` backgrounds for pages or cards; stay anchored to Archival Matte (`#faf8f5`), Parchment Card (`#f1ede5`), Obsidian Darkroom (`#0c0d0e`), and Darkroom Tray (`#131518`).",
+      "Don't leak per-album `--hero-accent` or `--hero-secondary` colors into global navigation, admin forms, or destructive states.",
+      "Don't place glassmorphic blur or heavy elevation shadows on static content cards, forms, or editorial text blocks.",
+      "Don't use Radix UI primitives or legacy `npx` commands—this codebase runs `@base-ui/react` (`shadcn` `base-nova`) with `pnpm dlx`."
+    ]
+  }
+}

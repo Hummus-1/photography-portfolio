@@ -87,7 +87,14 @@ export function AlbumViewer({ album, photos }: AlbumViewerProps) {
     };
   }, [photos]);
 
-  const coverPhoto = photos.find((p) => p.url === album.cover_image_url) || photos[0];
+  const coverPhoto =
+    photos.find(
+      (p) =>
+        Boolean(album.cover_image_url) &&
+        (p.url === album.cover_image_url ||
+          p.thumbnail_url === album.cover_image_url ||
+          p.id === album.cover_image_url)
+    ) || photos[0];
   const albumPalette = (album.cover_color_palette && album.cover_color_palette.length > 0)
     ? album.cover_color_palette
     : (coverPhoto?.color_palette && coverPhoto.color_palette.length > 0)
