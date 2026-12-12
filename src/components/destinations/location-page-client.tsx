@@ -3,6 +3,7 @@
 import React, { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
+import { getImageProps } from "next/image";
 import { ArrowLeft } from "lucide-react";
 import { useTheme } from "@/components/theme-provider";
 import {
@@ -45,6 +46,21 @@ function getPhoneViewportSnapshot() {
 
 function getPhoneViewportServerSnapshot() {
   return false;
+}
+
+function getOptimizedCarouselUrl(url: string): string {
+  try {
+    const { props } = getImageProps({
+      src: url,
+      alt: "",
+      width: 320,
+      height: 390,
+      quality: 75,
+    });
+    return props.src || url;
+  } catch {
+    return url;
+  }
 }
 
 const AlbumPlate = React.memo(function AlbumPlate({
@@ -206,13 +222,11 @@ export function LocationPageClient({ data }: { data: ReadyLocationData }) {
 
   const displayCarouselItems = useMemo(
     () =>
-      isPhone
-        ? carouselItems.map((item) => ({
-            ...item,
-            src: item.photo.thumbnail_url || item.src,
-          }))
-        : carouselItems,
-    [carouselItems, isPhone]
+      carouselItems.map((item) => ({
+        ...item,
+        src: getOptimizedCarouselUrl(item.photo.url || item.src),
+      })),
+    [carouselItems]
   );
 
   const [activeCarouselIndex, setActiveCarouselIndex] = useState(0);
