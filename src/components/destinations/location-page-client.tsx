@@ -450,12 +450,13 @@ export function LocationPageClient({ data }: { data: ReadyLocationData }) {
                     items={displayCarouselItems}
                     preset="cylinder"
                     intro="rise"
-                    cardWidth={265}
+                    cardWidth={isPhone ? 190 : 265}
                     aspectRatio={0.82}
-                    gap={28}
+                    gap={isPhone ? 20 : 28}
                     tilt={-6}
                     perspective={2200}
                     speed={10}
+                    stretch={isPhone ? 0 : 0.5}
                     depthFade={0.62}
                     fadeColor={canvasHex}
                     cornerRadius={14}

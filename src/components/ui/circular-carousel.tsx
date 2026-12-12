@@ -1000,7 +1000,7 @@ function CircularCarouselInner<
       <div
         key={`${back ? "b" : "f"}${tile.index}`}
         className="circular-carousel__tile"
-        style={{ ...box, transform: tile.move + (back ? flip : "") }}
+        style={{ ...box, transform: `${tile.move}${back ? flip : ""} translateZ(0.5px)` }}
         aria-hidden="true"
       >
         <div
