@@ -11,15 +11,15 @@ export async function revalidateAlbumPaths(slug?: string) {
   try {
     // Revalidate home page exhibition gallery
     revalidatePath("/");
-    // Revalidate destinations spatial index
-    revalidatePath("/destinations");
+    // Revalidate destinations spatial index and all /destinations/[slug] pages
+    revalidatePath("/destinations", "layout");
     // Revalidate specific album view if slug provided
     if (slug) {
       revalidatePath(`/album/${slug}`);
     }
     return { success: true };
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error("Failed to revalidate paths:", err);
-    return { success: false, error: err?.message };
+    return { success: false, error: err instanceof Error ? err.message : undefined };
   }
 }

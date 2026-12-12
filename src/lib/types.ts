@@ -15,6 +15,7 @@ export interface EXIFData {
 export interface LocationNode {
   id: string;
   name: string;
+  slug?: string;
   type: string;
   iso_code?: string;
   lat?: number;

@@ -27,6 +27,7 @@ interface DestinationsClientProps {
 
 export interface LocationGroup {
   country: string;
+  countrySlug?: string;
   continent: string;
   countryCode?: string;
   albums: Album[];
@@ -67,7 +68,7 @@ export function DestinationsClient({ albums }: DestinationsClientProps) {
       const countryNode = path.find((n) => n.type === "country");
 
       let countryName = countryNode?.name;
-      let continentName = continentNode?.name || "Global";
+      const continentName = continentNode?.name || "Global";
 
       if (!countryName) {
         if (album.location && album.location.includes(",")) {
@@ -83,12 +84,15 @@ export function DestinationsClient({ albums }: DestinationsClientProps) {
       if (!groups[countryName]) {
         groups[countryName] = {
           country: countryName,
+          countrySlug: countryNode?.slug,
           continent: continentName,
           countryCode: countryNode?.iso_code || album.country_code,
           albums: [],
           regions: new Set<string>(),
           totalPhotos: 0,
         };
+      } else if (!groups[countryName].countrySlug && countryNode?.slug) {
+        groups[countryName].countrySlug = countryNode.slug;
       }
 
       groups[countryName].albums.push(album);
@@ -111,7 +115,7 @@ export function DestinationsClient({ albums }: DestinationsClientProps) {
   const filteredCountryGroups = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
 
-    let result = Object.values(countryGroups).filter((group) => {
+    const result = Object.values(countryGroups).filter((group) => {
       // Continent filter
       if (selectedContinent !== "all" && group.continent.toLowerCase() !== selectedContinent.toLowerCase()) {
         return false;
@@ -267,7 +271,7 @@ export function DestinationsClient({ albums }: DestinationsClientProps) {
               <Select
                 value={sortBy}
                 onValueChange={(val) => {
-                  if (val) setSortBy(val as any);
+                  if (val) setSortBy(val as "newest" | "oldest" | "alphabetical" | "most_spots");
                 }}
               >
                 <SelectTrigger className="h-11 sm:h-10 w-full rounded-full text-xs font-mono bg-background/60 border-foreground/15 min-h-[44px]">

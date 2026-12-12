@@ -124,6 +124,9 @@ export function ApertureToggle() {
           <motion.circle
             cx="12"
             cy="12"
+            r={2.5}
+            fillOpacity={0.35}
+            initial={{ r: 2.5, fillOpacity: 0.35 }}
             animate={{
               r: isLight ? 6.5 : 2.5,
               fillOpacity: isLight ? 0.08 : 0.35,

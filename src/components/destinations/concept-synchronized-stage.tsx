@@ -23,6 +23,7 @@ import { ColorPalettePill } from "../color-palette-pill";
 
 interface LocationGroup {
   country: string;
+  countrySlug?: string;
   continent: string;
   countryCode?: string;
   albums: Album[];
@@ -54,7 +55,12 @@ export function ConceptSynchronizedStage({
   const [isMobileSheetOpen, setIsMobileSheetOpen] = useState(false);
   const cardRefs = useRef<Map<string, HTMLDivElement>>(new Map());
 
-  const activeAlbum = externalActiveAlbum !== undefined ? (externalActiveAlbum || allAlbums[0]) : internalActiveAlbum;
+  const candidateActiveAlbum =
+    externalActiveAlbum !== undefined ? externalActiveAlbum : internalActiveAlbum;
+  const activeAlbum =
+    (candidateActiveAlbum && allAlbums.find((a) => a.id === candidateActiveAlbum.id)) ||
+    allAlbums[0] ||
+    null;
   const setActiveAlbum = (album: Album) => {
     if (externalOnSelectAlbum) {
       externalOnSelectAlbum(album);
@@ -75,13 +81,6 @@ export function ConceptSynchronizedStage({
   const buttonTextColor = useMemo(() => {
     return getOnAccentColor(accentColor);
   }, [accentColor]);
-
-  // Keep active album in sync if allAlbums updates
-  useEffect(() => {
-    if (allAlbums.length && (!activeAlbum || !allAlbums.find((a) => a.id === activeAlbum.id))) {
-      setActiveAlbum(allAlbums[0]);
-    }
-  }, [allAlbums, activeAlbum]);
 
   // Scroll-driven Intersection Observer for desktop & large viewports
   useEffect(() => {
@@ -279,12 +278,30 @@ export function ConceptSynchronizedStage({
                         {group.countryCode}
                       </span>
                     )}
-                    <h3 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-                      {group.country}
-                    </h3>
+                    {group.countrySlug && group.albums.length >= 2 ? (
+                      <Link
+                        href={`/destinations/${group.countrySlug}`}
+                        className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-foreground hover:text-primary transition-colors inline-flex items-baseline gap-2"
+                      >
+                        <span>{group.country}</span>
+                        <ArrowRight className="h-4 w-4 opacity-50" />
+                      </Link>
+                    ) : group.albums.length === 1 && group.albums[0]?.slug ? (
+                      <Link
+                        href={`/album/${group.albums[0].slug}`}
+                        className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-foreground hover:text-primary transition-colors inline-flex items-baseline gap-2"
+                      >
+                        <span>{group.country}</span>
+                        <ArrowRight className="h-4 w-4 opacity-50" />
+                      </Link>
+                    ) : (
+                      <h3 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+                        {group.country}
+                      </h3>
+                    )}
                   </div>
                   <span className="text-xs font-mono text-foreground/50 uppercase tracking-wider">
-                    {group.albums.length} {group.albums.length === 1 ? "Series" : "Series"}
+                    {group.albums.length} Series
                   </span>
                 </div>
 
