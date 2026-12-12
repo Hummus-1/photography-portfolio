@@ -13,6 +13,7 @@ import "./circular-carousel.css";
 
 export interface CircularCarouselItem {
   src: string;
+  thumbnailSrc?: string;
   alt?: string;
   title?: string;
   subtitle?: string;
@@ -49,6 +50,7 @@ export interface CircularCarouselProps<
   depthFade?: number;
   fadeColor?: string;
   innerShade?: number;
+  backfaces?: boolean;
   cornerRadius?: number;
   captions?: boolean;
   onChange?: (index: number) => void;
@@ -167,6 +169,24 @@ function getReducedMotionServerSnapshot() {
   return false;
 }
 
+const COMPACT_MEDIA_QUERY = "(max-width: 767px), (hover: none) and (pointer: coarse)";
+
+function subscribeCompactViewport(callback: () => void) {
+  if (typeof window === "undefined" || !window.matchMedia) return () => {};
+  const query = window.matchMedia(COMPACT_MEDIA_QUERY);
+  query.addEventListener?.("change", callback);
+  return () => query.removeEventListener?.("change", callback);
+}
+
+function getCompactViewportSnapshot() {
+  if (typeof window === "undefined" || !window.matchMedia) return false;
+  return window.matchMedia(COMPACT_MEDIA_QUERY).matches;
+}
+
+function getCompactViewportServerSnapshot() {
+  return false;
+}
+
 export function CarouselDigits({ value }: { value: number }) {
   return (
     <span className="circular-carousel__digits">
@@ -219,6 +239,7 @@ interface CarouselSettings {
   parallax: number;
   stretch: number;
   depthFade: number;
+  showBackfaces: boolean;
   captions: boolean;
   reduced: boolean;
 }
@@ -282,6 +303,7 @@ export function CircularCarousel<
   depthFade = 0.55,
   fadeColor = "#0c0d0e",
   innerShade = 0.6,
+  backfaces,
   cornerRadius = 12,
   captions = false,
   onChange,
@@ -295,7 +317,14 @@ export function CircularCarousel<
   const layout = PRESETS[shape];
   const axis = layout.axis;
   const tiltValue = tilt ?? layout.tilt;
-  const curveValue = layout.billboard ? 0 : clamp(curve ?? layout.curve, 0, 1);
+  const isCompact = useSyncExternalStore(
+    subscribeCompactViewport,
+    getCompactViewportSnapshot,
+    getCompactViewportServerSnapshot
+  );
+  const curveValue =
+    layout.billboard || isCompact ? 0 : clamp(curve ?? layout.curve, 0, 1);
+  const showBackfaces = backfaces ?? (isCompact ? false : layout.backfaces);
   const reduced = useSyncExternalStore(
     subscribeReducedMotion,
     getReducedMotionSnapshot,
@@ -348,7 +377,9 @@ export function CircularCarousel<
   const [loadedKey, setLoadedKey] = useState<string>("");
   const [dragging, setDragging] = useState(false);
 
-  const sourcesKey = list.map((item) => item.src).join("|");
+  const itemSrc = (item: T) =>
+    isCompact && item.thumbnailSrc ? item.thumbnailSrc : item.src;
+  const sourcesKey = list.map(itemSrc).join("|");
   const ready = loadedKey === sourcesKey && list.length > 0;
 
   const readyRef = useRef(ready);
@@ -374,6 +405,7 @@ export function CircularCarousel<
       parallax: reduced ? 0 : clamp(parallax, 0, 1),
       stretch: reduced ? 0 : clamp(stretch, 0, 1),
       depthFade: clamp(depthFade, 0, 1),
+      showBackfaces,
       captions,
       reduced,
     }),
@@ -399,6 +431,7 @@ export function CircularCarousel<
       parallax,
       stretch,
       depthFade,
+      showBackfaces,
       captions,
     ]
   );
@@ -445,7 +478,9 @@ export function CircularCarousel<
 
   useEffect(() => {
     let cancelled = false;
-    const sources = list.slice(0, 16).map((item) => item.src);
+    const sources = list
+      .slice(0, 16)
+      .map((item) => (isCompact && item.thumbnailSrc ? item.thumbnailSrc : item.src));
     const load = (src: string) =>
       new Promise<void>((resolve) => {
         const image = new window.Image();
@@ -470,7 +505,7 @@ export function CircularCarousel<
     return () => {
       cancelled = true;
     };
-  }, [sourcesKey, list]);
+  }, [sourcesKey, list, isCompact]);
 
   useLayoutEffect(() => {
     const root = rootRef.current;
@@ -695,6 +730,10 @@ export function CircularCarousel<
         const facing = Math.cos(world * TO_RAD);
         if (s.layout.inward) {
           card.style.visibility = Math.abs(world) > 86 ? "hidden" : "";
+        } else if (!s.showBackfaces && !s.layout.billboard) {
+          card.style.visibility = Math.abs(world) > 90 + s.step * 0.6 ? "hidden" : "";
+        } else {
+          card.style.visibility = "";
         }
         const fade = s.depthFade * Math.pow((1 - facing) / 2, 1.25);
         card.style.setProperty("--cc-depth", fade.toFixed(3));
@@ -790,9 +829,10 @@ export function CircularCarousel<
   }, []);
 
   useLayoutEffect(() => {
+    settingsRef.current = settings;
     measureRef.current();
     wakeRef.current();
-  }, [radius, cardW, cardH, tiltValue, perspective, preset, captions, count, ready]);
+  }, [settings, radius, cardW, cardH, tiltValue, perspective, preset, captions, count, ready, showBackfaces]);
 
   const focusIndex = useCallback((index: number) => {
     const state = stateRef.current;
@@ -980,12 +1020,17 @@ export function CircularCarousel<
         ? { left: 0, top: -offset, width: cardW, height: cardH }
         : { left: -offset, top: 0, width: cardW, height: cardH };
     const flip = axis === "x" ? " rotateX(180deg)" : " rotateY(180deg)";
+    const zOffset = showBackfaces
+      ? back
+        ? " translateZ(-0.5px)"
+        : " translateZ(0.5px)"
+      : "";
 
     return (
       <div
         key={`${back ? "b" : "f"}${tile.index}`}
         className="circular-carousel__tile"
-        style={{ ...box, transform: tile.move + (back ? flip : "") }}
+        style={{ ...box, transform: tile.move + zOffset + (back ? flip : "") }}
         aria-hidden="true"
       >
         <div
@@ -995,7 +1040,7 @@ export function CircularCarousel<
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             className="circular-carousel__photo"
-            src={item.src}
+            src={itemSrc(item)}
             alt=""
             data-protected-image=""
             draggable={false}
@@ -1056,7 +1101,7 @@ export function CircularCarousel<
                   aria-label={`${item.title || item.alt || `Image ${index + 1}`}, ${index + 1} of ${count}`}
                 >
                   {tiles.map((tile) => renderTile(item, tile, false))}
-                  {layout.backfaces && tiles.map((tile) => renderTile(item, tile, true))}
+                  {showBackfaces && tiles.map((tile) => renderTile(item, tile, true))}
                 </div>
               ))}
             </div>
