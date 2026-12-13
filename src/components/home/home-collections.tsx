@@ -207,7 +207,7 @@ export function HomeCollections({ albums }: HomeCollectionsProps) {
                         frame="archival"
                         ringColor={highlightColor}
                         glow
-                        frameClassName="group-hover/section:[border-color:var(--archival-border)] group-hover/section:[box-shadow:var(--archival-glow)]"
+                        frameClassName="group-hover/section:[border-color:var(--archival-border)] group-hover/section:[box-shadow:var(--archival-glow)] dark:group-hover/section:[box-shadow:var(--archival-glow-dark)]"
                       >
                         <ViewfinderBrackets color={highlightColor} size="md" mode="hover" />
                         <ExifSpecBadge spec={exifSpec} />

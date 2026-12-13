@@ -116,9 +116,10 @@ export function ProgressiveImage({
   // Dynamic CSS variables for archival frame hover/focus border & safelight glow
   const archivalVars: Record<string, string> = {};
   if (frame === "archival" && ringColor) {
-    archivalVars["--archival-border"] = `color-mix(in srgb, ${ringColor} 60%, transparent)`;
+    archivalVars["--archival-border"] = `color-mix(in srgb, ${ringColor} 50%, transparent)`;
     if (glow) {
-      archivalVars["--archival-glow"] = `0 0 45px -5px color-mix(in srgb, ${ringColor} 42%, transparent)`;
+      archivalVars["--archival-glow"] = `0 12px 32px -8px color-mix(in srgb, ${ringColor} 24%, transparent)`;
+      archivalVars["--archival-glow-dark"] = `0 0 36px -6px color-mix(in srgb, ${ringColor} 28%, transparent)`;
     }
   }
 
@@ -261,13 +262,13 @@ export function ProgressiveImage({
         style={{ ...(archivalVars as React.CSSProperties), ...style }}
         onClick={onClick}
         className={cn(
-          "group/img w-full p-1.5 sm:p-2 rounded-2xl sm:rounded-3xl border border-foreground/15 bg-background/80 shadow-xl backdrop-blur-md transition-all duration-500 motion-reduce:transition-none",
+          "group/img w-full p-1.5 sm:p-2 rounded-2xl sm:rounded-3xl border border-foreground/15 bg-background/80 shadow-xl backdrop-blur-md transition-[border-color,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
           fill && "h-full",
           ringColor &&
             "hover:[border-color:var(--archival-border)] group-hover:[border-color:var(--archival-border)] group-focus-within:[border-color:var(--archival-border)]",
           ringColor &&
             glow &&
-            "hover:[box-shadow:var(--archival-glow)] group-hover:[box-shadow:var(--archival-glow)] group-focus-within:[box-shadow:var(--archival-glow)]",
+            "hover:[box-shadow:var(--archival-glow)] group-hover:[box-shadow:var(--archival-glow)] group-focus-within:[box-shadow:var(--archival-glow)] dark:hover:[box-shadow:var(--archival-glow-dark)] dark:group-hover:[box-shadow:var(--archival-glow-dark)] dark:group-focus-within:[box-shadow:var(--archival-glow-dark)]",
           onClick && "cursor-pointer",
           frameClassName
         )}

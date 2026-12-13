@@ -165,6 +165,7 @@ export const ArchivePlate = React.memo(function ArchivePlate({
       <article
         onMouseEnter={onActivate}
         onFocus={onActivate}
+        style={{ "--plate-accent": accentColor } as React.CSSProperties}
         className={isHorizontal ? horizontalGridClass : undefined}
       >
         <div className={imageColClass}>
@@ -195,12 +196,12 @@ export const ArchivePlate = React.memo(function ArchivePlate({
               className={cn(
                 "group inline-flex items-baseline gap-2",
                 titleClass,
-                "text-foreground hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 rounded-sm"
+                "text-foreground hover:text-[var(--plate-accent)] transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 rounded-sm"
               )}
             >
               <span>{title}</span>
               {showTitleArrow && (
-                <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+                <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-[var(--plate-accent)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
               )}
             </Link>
           </Heading>
@@ -216,6 +217,7 @@ export const ArchivePlate = React.memo(function ArchivePlate({
     <article
       onMouseEnter={onActivate}
       onFocus={onActivate}
+      style={{ "--plate-accent": accentColor } as React.CSSProperties}
       className="group"
     >
       <Link
@@ -245,13 +247,13 @@ export const ArchivePlate = React.memo(function ArchivePlate({
           <Heading
             className={cn(
               titleClass,
-              "text-foreground group-hover:text-primary transition-colors",
+              "text-foreground group-hover:text-[var(--plate-accent)] transition-colors",
               showTitleArrow && "inline-flex items-baseline gap-2"
             )}
           >
             <span>{title}</span>
             {showTitleArrow && (
-              <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+              <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-[var(--plate-accent)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
             )}
           </Heading>
 
