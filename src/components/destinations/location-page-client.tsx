@@ -15,7 +15,7 @@ import {
   CircularCarousel,
   CarouselDigits,
 } from "@/components/ui/circular-carousel";
-import { ProgressiveImage } from "@/components/ui/progressive-image";
+import { ArchivePlate } from "@/components/archive-plate";
 import type {
   LocationAlbum,
   LocationCarouselItem,
@@ -78,7 +78,6 @@ const AlbumPlate = React.memo(function AlbumPlate({
   hidePlaceLabel?: string;
   layout?: "vertical" | "horizontal";
 }) {
-  const displayUrl = album.coverUrl;
   const year = album.date ? new Date(album.date).getFullYear() : null;
   const placeText = album.subLocationName || album.location;
   const plateAccent = selectBestAccentColor(
@@ -100,98 +99,35 @@ const AlbumPlate = React.memo(function AlbumPlate({
     }`
   );
 
-  const Heading = headingLevel;
   const isHorizontal = layout === "horizontal";
 
   return (
-    <article className="group">
-      <Link
-        href={`/album/${album.slug}`}
-        className={`block rounded-xl focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${
-          isHorizontal
-            ? "grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-8 lg:gap-10 items-center"
-            : ""
-        }`}
-      >
-        <div
-          className={`relative overflow-hidden rounded-xl border border-border/80 bg-card/40 transition-colors duration-300 group-hover:border-foreground/25 ${
-            isHorizontal ? "md:col-span-7" : ""
-          }`}
-        >
-          {displayUrl ? (
-            <ProgressiveImage
-              src={displayUrl}
-              thumbnailSrc={album.coverThumbnailUrl ?? undefined}
-              dominantColor={album.cover_color_palette?.[0]}
-              alt={album.title}
-              aspectRatio="16/10"
-              quality={75}
-              hoverEffect="editorial"
-              protectedImage
-              sizes={
-                isHorizontal
-                  ? "(max-width: 768px) 100vw, 720px"
-                  : "(max-width: 768px) 100vw, 600px"
-              }
-              containerClassName="rounded-xl"
-              className="rounded-xl"
-            >
-              <span
-                aria-hidden="true"
-                className="absolute top-3 left-3 w-3.5 h-3.5 border-t-2 border-l-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none z-20"
-                style={{ borderColor: plateAccent }}
-              />
-              <span
-                aria-hidden="true"
-                className="absolute top-3 right-3 w-3.5 h-3.5 border-t-2 border-r-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none z-20"
-                style={{ borderColor: plateAccent }}
-              />
-              <span
-                aria-hidden="true"
-                className="absolute bottom-3 left-3 w-3.5 h-3.5 border-b-2 border-l-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none z-20"
-                style={{ borderColor: plateAccent }}
-              />
-              <span
-                aria-hidden="true"
-                className="absolute bottom-3 right-3 w-3.5 h-3.5 border-b-2 border-r-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none z-20"
-                style={{ borderColor: plateAccent }}
-              />
-            </ProgressiveImage>
-          ) : (
-            <div className="w-full aspect-[16/10] bg-muted flex items-center justify-center font-mono text-xs text-muted-foreground">
-              No preview frame
-            </div>
-          )}
-        </div>
-
-        <div className={`space-y-1.5 ${isHorizontal ? "md:col-span-5" : "mt-4"}`}>
-          <div className="font-mono text-[11px] uppercase tracking-[0.14em] tabular-nums text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1">
-            {metaParts.map((part, idx) => (
-              <React.Fragment key={`${part}-${idx}`}>
-                {idx > 0 && (
-                  <span aria-hidden="true" className="opacity-45">
-                    ·
-                  </span>
-                )}
-                <span className={idx === 0 && showPlace ? "text-foreground/80" : undefined}>
-                  {part}
-                </span>
-              </React.Fragment>
-            ))}
-          </div>
-
-          <Heading className="font-serif text-xl sm:text-2xl font-bold tracking-[-0.015em] leading-snug text-foreground group-hover:text-primary transition-colors text-balance">
-            {album.title}
-          </Heading>
-
-          {album.description && (
-            <p className="text-sm text-foreground/75 font-sans leading-relaxed line-clamp-3 max-w-[60ch] pt-0.5">
-              {album.description}
-            </p>
-          )}
-        </div>
-      </Link>
-    </article>
+    <ArchivePlate
+      href={`/album/${album.slug}`}
+      layout={layout}
+      horizontalBreakpoint="md"
+      titleAs={headingLevel}
+      titleSize="default"
+      title={album.title}
+      meta={metaParts}
+      highlightFirstMeta={showPlace}
+      accentColor={plateAccent}
+      image={{
+        src: album.coverUrl,
+        thumbnailSrc: album.coverThumbnailUrl,
+        dominantColor: album.cover_color_palette?.[0],
+        alt: album.title,
+        sizes: isHorizontal
+          ? "(max-width: 768px) 100vw, 720px"
+          : "(max-width: 768px) 100vw, 600px",
+      }}
+    >
+      {album.description && (
+        <p className="text-sm text-foreground/75 font-sans leading-relaxed line-clamp-3 max-w-[60ch] pt-0.5">
+          {album.description}
+        </p>
+      )}
+    </ArchivePlate>
   );
 });
 

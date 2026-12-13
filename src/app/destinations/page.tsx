@@ -1,64 +1,63 @@
-import { supabase } from "@/lib/supabase";
+import { Metadata } from "next";
+import Link from "next/link";
+import { Images } from "lucide-react";
 import { Navigation } from "@/components/navigation";
-import { DestinationsClient } from "@/components/destinations-client";
-import { Album } from "@/lib/types";
-import { MOCK_ALBUMS_LIST } from "@/lib/mock-data";
+import { SpatialIndexClient } from "@/components/destinations/spatial-index-client";
+import { getSpatialIndexData } from "@/lib/locations";
 
-export const metadata = {
-  title: "Spatial Index & Locations | Daniel García Photography",
-  description: "Browse photo collections by continent, country, island, and specific geographic spots around the world.",
+export const metadata: Metadata = {
+  title: "Spatial Index | Dani's Stills",
+  description:
+    "Browse photographic monographs and regional archives indexed by continent, country, island, and verified coordinates.",
+  robots: {
+    index: true,
+    follow: true,
+    noimageindex: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      noimageindex: true,
+    },
+  },
+  other: {
+    "tdm-reservation": "1",
+    "tdm-policy": "https://www.w3.org/community/tdmrep/",
+    robots: "noai, noimageai",
+  },
 };
 
 export const revalidate = 3600; // ISR: revalidate at most once every hour
 
-async function getAlbumsWithLocations() {
-  try {
-    const { data, error } = await supabase
-      .from("albums_with_locations")
-      .select(`
-        *,
-        photos (
-          id,
-          url,
-          thumbnail_url,
-          color_palette,
-          aspect_ratio,
-          location,
-          tags
-        )
-      `)
-      .eq("is_published", true)
-      .order("date", { ascending: false });
-
-    if (error || !data || data.length === 0) {
-      return MOCK_ALBUMS_LIST;
-    }
-
-    return data.map((album: any) => {
-      const photos = album.photos || [];
-      const coverPhoto = photos.find((p: any) => p.url === album.cover_image_url);
-      const cover_color_palette = coverPhoto ? coverPhoto.color_palette : (photos[0]?.color_palette || []);
-      return {
-        ...album,
-        photos,
-        cover_color_palette,
-      } as Album;
-    });
-  } catch {
-    return MOCK_ALBUMS_LIST;
-  }
-}
-
 export default async function DestinationsPage() {
-  const albums = await getAlbumsWithLocations();
+  const data = await getSpatialIndexData();
 
   return (
-    <div className="flex flex-col min-h-screen bg-background transition-colors duration-400">
+    <div className="flex flex-col min-h-screen bg-background text-foreground transition-colors duration-300 selection:bg-primary selection:text-primary-foreground">
       <Navigation />
-      <DestinationsClient albums={albums} />
-      <footer className="mt-auto py-16 px-6 md:px-12 border-t border-foreground/10 text-center text-xs font-mono tracking-widest uppercase text-foreground/40 space-y-2">
-        <div>© {new Date().getFullYear()} Daniel García. All Rights Reserved.</div>
-        <div className="text-[10px]">Software Engineer & Visual Creator</div>
+
+      <main className="flex-grow w-full">
+        <SpatialIndexClient data={data} />
+      </main>
+
+      <footer className="mt-auto w-full py-12 px-4 sm:px-6 md:px-12 border-t border-border bg-background text-xs font-mono uppercase tracking-widest text-muted-foreground">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 text-center sm:text-left">
+            <span className="text-balance tracking-wider sm:tracking-widest">
+              © {new Date().getFullYear()} Daniel García. All Rights Reserved.
+            </span>
+            <span className="hidden sm:inline text-border">•</span>
+            <span className="text-[11px] normal-case tracking-normal">
+              No AI Training / Text &amp; Data Mining Reserved
+            </span>
+          </div>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 text-[11px] hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 rounded-sm min-h-[44px] sm:min-h-0 py-2.5 sm:py-1"
+          >
+            <Images className="h-3.5 w-3.5 text-primary" />
+            <span>Exhibition</span>
+          </Link>
+        </div>
       </footer>
     </div>
   );

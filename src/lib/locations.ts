@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { supabase } from "@/lib/supabase";
 import { selectBestAccentColor } from "@/lib/color-utils";
+import { MOCK_ALBUMS_LIST } from "@/lib/mock-data";
 import { Album, Photo } from "@/lib/types";
 
 export interface LocationRecord {
@@ -69,6 +70,64 @@ export type LocationPageResult =
       yearRange: string | null;
       accentColor: string;
     };
+
+export interface SpatialPreviewFrame {
+  albumId: string;
+  title: string;
+  slug: string;
+  url: string;
+  thumbnailUrl: string | null;
+  dominantColor: string | null;
+}
+
+export interface SpatialDestination {
+  id: string;
+  name: string;
+  slug: string | null;
+  isoCode: string | null;
+  continentId: string;
+  continentName: string;
+  continentSlug: string | null;
+  lat: number | null;
+  lng: number | null;
+  albumCount: number;
+  totalStills: number;
+  yearRange: string | null;
+  latestDate: string | null;
+  hasOwnPage: boolean;
+  href: string;
+  leadAlbumTitle: string;
+  leadAlbumSlug: string;
+  leadAlbumDescription: string | null;
+  coverUrl: string | null;
+  coverThumbnailUrl: string | null;
+  coverPalette: string[];
+  customHeroColor: string | null;
+  previewFrames: SpatialPreviewFrame[];
+  subLocations: SubLocationSummary[];
+}
+
+export interface SpatialContinentSummary {
+  id: string;
+  name: string;
+  slug: string | null;
+  destinationCount: number;
+  albumCount: number;
+  totalStills: number;
+  hasOwnPage: boolean;
+  href: string | null;
+}
+
+export interface SpatialIndexData {
+  destinations: SpatialDestination[];
+  continents: SpatialContinentSummary[];
+  totals: {
+    continents: number;
+    destinations: number;
+    series: number;
+    stills: number;
+  };
+}
 
 export function isPublicLocationType(type: string): boolean {
   return type !== "sub-region";
@@ -481,3 +540,367 @@ export async function getActiveLocationSlugs(): Promise<string[]> {
     return [];
   }
 }
+
+function formatYearRange(albums: Array<{ date?: string | null }>): string | null {
+  const years = albums
+    .map((a) => (a.date ? new Date(a.date).getFullYear() : NaN))
+    .filter((y) => Number.isFinite(y));
+  if (years.length === 0) return null;
+  const minYear = Math.min(...years);
+  const maxYear = Math.max(...years);
+  return minYear === maxYear ? `${minYear}` : `${minYear} – ${maxYear}`;
+}
+
+function getLatestDateString(albums: Array<{ date?: string | null }>): string | null {
+  let bestTime = -Infinity;
+  let bestStr: string | null = null;
+  for (const album of albums) {
+    if (!album.date) continue;
+    const t = new Date(album.date).getTime();
+    if (Number.isFinite(t) && t > bestTime) {
+      bestTime = t;
+      bestStr = album.date;
+    }
+  }
+  return bestStr;
+}
+
+function compareDatesDesc(a: string | null, b: string | null): number {
+  const ta = a ? new Date(a).getTime() : 0;
+  const tb = b ? new Date(b).getTime() : 0;
+  const validA = Number.isFinite(ta) ? ta : 0;
+  const validB = Number.isFinite(tb) ? tb : 0;
+  return validB - validA;
+}
+
+function buildSpatialIndexFromRecords(
+  locations: LocationRecord[],
+  rawAlbums: RawAlbumRow[]
+): SpatialIndexData {
+  const locById = new Map<string, LocationRecord>();
+  const childrenMap = new Map<string, LocationRecord[]>();
+
+  for (const loc of locations) {
+    locById.set(loc.id, loc);
+    if (loc.parent_id) {
+      const list = childrenMap.get(loc.parent_id) ?? [];
+      list.push(loc);
+      childrenMap.set(loc.parent_id, list);
+    }
+  }
+
+  interface NormalizedIndexAlbum extends ServerLocationAlbum {
+    continentId: string;
+    continentName: string;
+    continentSlug: string | null;
+    countryKey: string;
+    countryNode: LocationRecord | null;
+    countryName: string;
+    countryIso: string | null;
+  }
+
+  const normalizedAlbums: NormalizedIndexAlbum[] = [...rawAlbums]
+    .sort((a, b) => compareDatesDesc(a.date ?? null, b.date ?? null))
+    .map((raw) => {
+      const photoList = [...(raw.photos ?? [])].sort(
+        (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)
+      );
+
+      // Resolve location hierarchy from locations table first, falling back to location_path
+      const chain: LocationRecord[] = [];
+      if (raw.location_id && locById.has(raw.location_id)) {
+        let cursor: LocationRecord | undefined = locById.get(raw.location_id);
+        const guard = new Set<string>();
+        while (cursor && !guard.has(cursor.id)) {
+          guard.add(cursor.id);
+          chain.unshift(cursor);
+          cursor = cursor.parent_id ? locById.get(cursor.parent_id) : undefined;
+        }
+      } else if (raw.location_path && raw.location_path.length > 0) {
+        for (const node of raw.location_path) {
+          chain.push({
+            id: node.id,
+            name: node.name,
+            slug: node.slug ?? "",
+            type: node.type,
+            parent_id: null,
+            iso_code: node.iso_code ?? null,
+            lat: toNumberOrNull(node.lat),
+            lng: toNumberOrNull(node.lng),
+          });
+        }
+      }
+
+      const continentNode = chain.find((n) => n.type === "continent") ?? null;
+      const countryNode =
+        chain.find((n) => n.type === "country") ??
+        chain.find((n) => n.type !== "continent" && isPublicLocationType(n.type)) ??
+        null;
+
+      let countryName = countryNode?.name;
+      if (!countryName) {
+        if (raw.location && raw.location.includes(",")) {
+          const parts = raw.location
+            .split(",")
+            .map((p) => p.trim())
+            .filter(Boolean);
+          countryName = parts[parts.length - 1] || raw.location;
+        } else {
+          countryName = raw.location || "Uncategorized";
+        }
+      }
+
+      const continentName = continentNode?.name || "Global";
+      const continentId = continentNode?.id || `continent:${continentName.toLowerCase()}`;
+      const continentSlug = continentNode?.slug || null;
+      const countryKey = countryNode?.id || `country:${countryName.toLowerCase()}`;
+      const countryIso = countryNode?.iso_code || raw.country_code || null;
+
+      const coverPhoto = pickAlbumCoverPhoto({
+        ...raw,
+        photos: photoList,
+        subLocationName: null,
+      });
+      const coverPalette =
+        raw.cover_color_palette && raw.cover_color_palette.length > 0
+          ? raw.cover_color_palette
+          : coverPhoto?.color_palette || [];
+
+      return {
+        ...raw,
+        photos: photoList,
+        cover_color_palette: coverPalette,
+        subLocationName: null,
+        continentId,
+        continentName,
+        continentSlug,
+        countryKey,
+        countryNode,
+        countryName,
+        countryIso,
+      };
+    });
+
+  // Group normalized albums by destination/country
+  const groups = new Map<string, NormalizedIndexAlbum[]>();
+  for (const album of normalizedAlbums) {
+    const list = groups.get(album.countryKey) ?? [];
+    list.push(album);
+    groups.set(album.countryKey, list);
+  }
+
+  const destinations: SpatialDestination[] = [];
+
+  for (const [countryKey, groupAlbums] of groups.entries()) {
+    const first = groupAlbums[0];
+    const countryNode = first.countryNode;
+
+    const leadAlbum =
+      groupAlbums.find((a) => Boolean(pickAlbumCoverPhoto(a)?.url || a.cover_image_url)) ??
+      first;
+    const leadCover = pickAlbumCoverPhoto(leadAlbum);
+
+    const totalStills = groupAlbums.reduce((sum, a) => sum + a.photos.length, 0);
+    const hasOwnPage = Boolean(countryNode?.slug && groupAlbums.length >= 2);
+    const href = hasOwnPage
+      ? `/destinations/${countryNode!.slug}`
+      : `/album/${leadAlbum.slug}`;
+
+    // Up to 3 additional series frames for multi-series contact strips
+    const previewFrames: SpatialPreviewFrame[] = [];
+    if (groupAlbums.length >= 2) {
+      for (const album of groupAlbums) {
+        if (album.id === leadAlbum.id) continue;
+        if (previewFrames.length >= 3) break;
+        const cp = pickAlbumCoverPhoto(album);
+        const url = cp?.url || album.cover_image_url;
+        if (!url) continue;
+        previewFrames.push({
+          albumId: album.id,
+          title: album.title,
+          slug: album.slug,
+          url,
+          thumbnailUrl: cp?.thumbnail_url ?? null,
+          dominantColor:
+            album.cover_color_palette?.[0] ?? cp?.color_palette?.[0] ?? null,
+        });
+      }
+    }
+
+    // Build navigable sub-locations within this country (unwrapping sub-region nodes)
+    const subLocations: SubLocationSummary[] = [];
+    if (countryNode) {
+      const visibleChildren: LocationRecord[] = [];
+      const queue = [...(childrenMap.get(countryNode.id) ?? [])];
+      while (queue.length > 0) {
+        const child = queue.shift()!;
+        if (isPublicLocationType(child.type)) {
+          visibleChildren.push(child);
+        } else {
+          queue.push(...(childrenMap.get(child.id) ?? []));
+        }
+      }
+
+      for (const child of visibleChildren) {
+        if (child.name.toLowerCase() === first.countryName.toLowerCase()) continue;
+        const descendants = getDescendantSet(child.id, childrenMap);
+        const childAlbums = groupAlbums.filter(
+          (a) => a.location_id && descendants.has(a.location_id)
+        );
+        if (childAlbums.length === 0) continue;
+
+        const childHasPage = Boolean(child.slug && childAlbums.length >= 2);
+        subLocations.push({
+          id: child.id,
+          name: child.name,
+          slug: child.slug,
+          type: child.type,
+          albumCount: childAlbums.length,
+          href: childHasPage
+            ? `/destinations/${child.slug}`
+            : `/album/${childAlbums[0].slug}`,
+        });
+      }
+
+      subLocations.sort(
+        (a, b) => b.albumCount - a.albumCount || a.name.localeCompare(b.name)
+      );
+    }
+
+    const lat = countryNode?.lat ?? toNumberOrNull(leadAlbum.lat);
+    const lng = countryNode?.lng ?? toNumberOrNull(leadAlbum.lng);
+
+    destinations.push({
+      id: countryKey,
+      name: first.countryName,
+      slug: countryNode?.slug || null,
+      isoCode: first.countryIso,
+      continentId: first.continentId,
+      continentName: first.continentName,
+      continentSlug: first.continentSlug,
+      lat,
+      lng,
+      albumCount: groupAlbums.length,
+      totalStills,
+      yearRange: formatYearRange(groupAlbums),
+      latestDate: getLatestDateString(groupAlbums),
+      hasOwnPage,
+      href,
+      leadAlbumTitle: leadAlbum.title,
+      leadAlbumSlug: leadAlbum.slug,
+      leadAlbumDescription: leadAlbum.description || null,
+      coverUrl: leadCover?.url || leadAlbum.cover_image_url || null,
+      coverThumbnailUrl: leadCover?.thumbnail_url ?? null,
+      coverPalette: leadAlbum.cover_color_palette || [],
+      customHeroColor: leadAlbum.custom_hero_color ?? null,
+      previewFrames,
+      subLocations,
+    });
+  }
+
+  // Multi-series destinations first (by count, recency, name), then single-series dispatches
+  destinations.sort((a, b) => {
+    const aMulti = a.albumCount >= 2 ? 1 : 0;
+    const bMulti = b.albumCount >= 2 ? 1 : 0;
+    if (aMulti !== bMulti) return bMulti - aMulti;
+    if (aMulti && b.albumCount !== a.albumCount) {
+      return b.albumCount - a.albumCount;
+    }
+    const dateDiff = compareDatesDesc(a.latestDate, b.latestDate);
+    if (dateDiff !== 0) return dateDiff;
+    return a.name.localeCompare(b.name);
+  });
+
+  // Aggregate continent summaries
+  const continentMap = new Map<string, SpatialContinentSummary>();
+  for (const dest of destinations) {
+    const existing = continentMap.get(dest.continentId);
+    if (existing) {
+      existing.destinationCount += 1;
+      existing.albumCount += dest.albumCount;
+      existing.totalStills += dest.totalStills;
+    } else {
+      continentMap.set(dest.continentId, {
+        id: dest.continentId,
+        name: dest.continentName,
+        slug: dest.continentSlug,
+        destinationCount: 1,
+        albumCount: dest.albumCount,
+        totalStills: dest.totalStills,
+        hasOwnPage: false,
+        href: null,
+      });
+    }
+  }
+
+  const continents = Array.from(continentMap.values())
+    .map((c) => {
+      const hasOwnPage = Boolean(c.slug && c.albumCount >= 2);
+      return {
+        ...c,
+        hasOwnPage,
+        href: hasOwnPage ? `/destinations/${c.slug}` : null,
+      };
+    })
+    .sort(
+      (a, b) =>
+        b.destinationCount - a.destinationCount ||
+        b.albumCount - a.albumCount ||
+        a.name.localeCompare(b.name)
+    );
+
+  return {
+    destinations,
+    continents,
+    totals: {
+      continents: continents.length,
+      destinations: destinations.length,
+      series: normalizedAlbums.length,
+      stills: destinations.reduce((sum, d) => sum + d.totalStills, 0),
+    },
+  };
+}
+
+export const getSpatialIndexData = cache(async (): Promise<SpatialIndexData> => {
+  try {
+    const [{ data: locRows, error: locErr }, { data: albumRows, error: albumErr }] =
+      await Promise.all([
+        supabase
+          .from("locations")
+          .select("id, name, slug, type, parent_id, iso_code, lat, lng"),
+        supabase
+          .from("albums_with_locations")
+          .select(`
+            *,
+            photos (
+              id,
+              url,
+              thumbnail_url,
+              color_palette,
+              sort_order
+            )
+          `)
+          .eq("is_published", true)
+          .order("date", { ascending: false }),
+      ]);
+
+    if (locErr || albumErr || !locRows || !albumRows || albumRows.length === 0) {
+      return buildSpatialIndexFromRecords([], MOCK_ALBUMS_LIST as RawAlbumRow[]);
+    }
+
+    const locations: LocationRecord[] = locRows.map((row) => ({
+      id: row.id,
+      name: row.name,
+      slug: row.slug,
+      type: row.type,
+      parent_id: row.parent_id ?? null,
+      iso_code: row.iso_code ?? null,
+      lat: toNumberOrNull(row.lat),
+      lng: toNumberOrNull(row.lng),
+    }));
+
+    return buildSpatialIndexFromRecords(locations, albumRows as RawAlbumRow[]);
+  } catch {
+    return buildSpatialIndexFromRecords([], MOCK_ALBUMS_LIST as RawAlbumRow[]);
+  }
+});
