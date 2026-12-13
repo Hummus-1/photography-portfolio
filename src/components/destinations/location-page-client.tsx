@@ -5,7 +5,6 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { getImageProps } from "next/image";
 import { ArrowLeft } from "lucide-react";
-import { useTheme } from "@/components/theme-provider";
 import {
   selectBestAccentColor,
   selectBestSecondaryColor,
@@ -15,7 +14,9 @@ import {
   CircularCarousel,
   CarouselDigits,
 } from "@/components/ui/circular-carousel";
-import { ArchivePlate } from "@/components/archive-plate";
+import { ViewfinderBrackets } from "@/components/ui/viewfinder-brackets";
+import { ArchiveIndexList, ArchivePlate } from "@/components/archive-plate";
+import { DuotoneAtmosphere, useArchivalTheme } from "@/components/darkroom";
 import type {
   LocationAlbum,
   LocationCarouselItem,
@@ -29,8 +30,6 @@ const Lightbox = dynamic(
 );
 
 type ReadyLocationData = Extract<LocationPageResult, { status: "ready" }>;
-
-const emptySubscribe = () => () => {};
 
 function subscribePhoneViewport(callback: () => void) {
   if (typeof window === "undefined" || !window.matchMedia) return () => {};
@@ -142,19 +141,12 @@ export function LocationPageClient({ data }: { data: ReadyLocationData }) {
     accentColor,
   } = data;
 
-  const { theme } = useTheme();
-  const mounted = useSyncExternalStore(
-    emptySubscribe,
-    () => true,
-    () => false
-  );
+  const { mounted, isLight, canvasHex } = useArchivalTheme();
   const isPhone = useSyncExternalStore(
     subscribePhoneViewport,
     getPhoneViewportSnapshot,
     getPhoneViewportServerSnapshot
   );
-  const isLight = mounted && theme === "light";
-  const canvasHex = isLight ? "#faf8f5" : "#0c0d0e";
 
   const displayCarouselItems = useMemo(
     () =>
@@ -333,27 +325,12 @@ export function LocationPageClient({ data }: { data: ReadyLocationData }) {
     <div className="w-full">
       {/* Full-Viewport Exhibition Hero with Reactive Duotone Atmosphere */}
       <section className="relative w-full min-h-[calc(100svh-4rem)] sm:min-h-[calc(100svh-5rem)] flex flex-col justify-between border-b border-border overflow-hidden bg-background">
-        {/* Reactive Duotone Darkroom Washes */}
-        <div
-          className="absolute inset-0 pointer-events-none overflow-hidden"
-          style={{ contain: "strict" }}
-          aria-hidden="true"
-        >
-          <div
-            className="absolute inset-0 transition-opacity duration-500 motion-reduce:transition-none"
-            style={{
-              background: `radial-gradient(circle at 12% 10%, ${liveAccent} 0%, color-mix(in srgb, ${liveAccent} 45%, transparent) 22%, color-mix(in srgb, ${liveAccent} 12%, transparent) 42%, transparent 62%)`,
-              opacity: glowOpacity * 0.85,
-            }}
-          />
-          <div
-            className="absolute inset-0 transition-opacity duration-500 motion-reduce:transition-none"
-            style={{
-              background: `radial-gradient(circle at 88% 92%, ${liveSecondary} 0%, color-mix(in srgb, ${liveSecondary} 45%, transparent) 24%, color-mix(in srgb, ${liveSecondary} 12%, transparent) 44%, transparent 64%)`,
-              opacity: glowOpacity * 0.65,
-            }}
-          />
-        </div>
+        <DuotoneAtmosphere
+          accent={liveAccent}
+          secondary={liveSecondary}
+          opacity={glowOpacity * 0.85}
+          secondaryOpacity={glowOpacity * 0.65}
+        />
 
         {/* Quiet Parent Trail */}
         <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-12 pt-3 sm:pt-5 flex justify-center sm:justify-start">
@@ -370,28 +347,12 @@ export function LocationPageClient({ data }: { data: ReadyLocationData }) {
 
           {carouselItems.length > 0 && (
             <div className="relative w-full mt-2 sm:mt-8 lg:mt-10">
-              {/* 35mm Rangefinder Corner Reticle Brackets */}
-              <div
+              <ViewfinderBrackets
+                color={`${liveAccent}73`}
+                mode="static"
+                size="md"
                 className="hidden sm:block absolute max-w-[1440px] mx-auto inset-x-6 md:inset-x-12 inset-y-4 pointer-events-none z-20"
-                aria-hidden="true"
-              >
-                <span
-                  className="absolute top-0 left-0 w-5 h-5 border-t-2 border-l-2 transition-colors duration-500"
-                  style={{ borderColor: `${liveAccent}73` }}
-                />
-                <span
-                  className="absolute top-0 right-0 w-5 h-5 border-t-2 border-r-2 transition-colors duration-500"
-                  style={{ borderColor: `${liveAccent}73` }}
-                />
-                <span
-                  className="absolute bottom-0 left-0 w-5 h-5 border-b-2 border-l-2 transition-colors duration-500"
-                  style={{ borderColor: `${liveAccent}73` }}
-                />
-                <span
-                  className="absolute bottom-0 right-0 w-5 h-5 border-b-2 border-r-2 transition-colors duration-500"
-                  style={{ borderColor: `${liveAccent}73` }}
-                />
-              </div>
+              />
 
               <div className="w-full h-[250px] sm:h-[420px] lg:h-[490px] relative">
                 {mounted && (
@@ -452,30 +413,16 @@ export function LocationPageClient({ data }: { data: ReadyLocationData }) {
       {/* Main Content Container */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 py-12 sm:py-16 space-y-14 sm:space-y-20">
         {/* Navigable Sub-Locations Index (only child locations with >= 2 series) */}
-        {navigableSubLocations.length > 0 && (
-          <section aria-label="Sub-locations" className="space-y-5">
-            <h2 className="font-serif text-xl sm:text-2xl font-bold tracking-[-0.015em] text-foreground">
-              Places within {location.name}
-            </h2>
-            <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 border-t border-border">
-              {navigableSubLocations.map((sub) => (
-                <li key={sub.id} className="border-b border-border">
-                  <Link
-                    href={sub.href}
-                    className="group flex items-baseline justify-between gap-4 py-3.5 sm:py-4 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 rounded-sm"
-                  >
-                    <span className="font-serif text-lg sm:text-xl font-bold tracking-[-0.01em] text-foreground group-hover:text-primary transition-colors">
-                      {sub.name}
-                    </span>
-                    <span className="font-mono text-[11px] uppercase tracking-[0.14em] tabular-nums text-muted-foreground group-hover:text-primary transition-colors shrink-0">
-                      {String(sub.albumCount).padStart(2, "0")} Series
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        <ArchiveIndexList
+          title={`Places within ${location.name}`}
+          ariaLabel="Sub-locations"
+          items={navigableSubLocations.map((sub) => ({
+            id: sub.id,
+            name: sub.name,
+            href: sub.href,
+            meta: `${String(sub.albumCount).padStart(2, "0")} Series`,
+          }))}
+        />
 
         {/* Published Series Section */}
         <section className="space-y-8 sm:space-y-10">

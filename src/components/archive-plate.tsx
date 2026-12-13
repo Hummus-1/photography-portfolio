@@ -3,34 +3,11 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { ProgressiveImage } from "@/components/ui/progressive-image";
+import { ViewfinderBrackets } from "@/components/ui/viewfinder-brackets";
 
-export function ViewfinderBrackets({ color }: { color: string }) {
-  return (
-    <>
-      <span
-        aria-hidden="true"
-        className="absolute top-3 left-3 w-3.5 h-3.5 border-t-2 border-l-2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-300 pointer-events-none z-20"
-        style={{ borderColor: color }}
-      />
-      <span
-        aria-hidden="true"
-        className="absolute top-3 right-3 w-3.5 h-3.5 border-t-2 border-r-2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-300 pointer-events-none z-20"
-        style={{ borderColor: color }}
-      />
-      <span
-        aria-hidden="true"
-        className="absolute bottom-3 left-3 w-3.5 h-3.5 border-b-2 border-l-2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-300 pointer-events-none z-20"
-        style={{ borderColor: color }}
-      />
-      <span
-        aria-hidden="true"
-        className="absolute bottom-3 right-3 w-3.5 h-3.5 border-b-2 border-r-2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-300 pointer-events-none z-20"
-        style={{ borderColor: color }}
-      />
-    </>
-  );
-}
+export { ViewfinderBrackets };
 
 export function MonoLedger({
   items,
@@ -45,7 +22,10 @@ export function MonoLedger({
 
   return (
     <div
-      className={`font-mono text-[11px] uppercase tracking-[0.14em] tabular-nums text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 ${className}`}
+      className={cn(
+        "font-mono text-[11px] uppercase tracking-[0.14em] tabular-nums text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1",
+        className
+      )}
     >
       {items.map((item, idx) => (
         <React.Fragment key={`${item}-${idx}`}>
@@ -84,31 +64,34 @@ export function PlateFrame({
   priority = false,
   aspectRatio = "16/10",
 }: PlateFrameProps) {
-  return (
-    <div className="relative overflow-hidden rounded-xl border border-border/80 bg-card/40 transition-colors duration-300 group-hover:border-foreground/25">
-      {src ? (
-        <ProgressiveImage
-          src={src}
-          thumbnailSrc={thumbnailSrc ?? undefined}
-          dominantColor={dominantColor}
-          alt={alt}
-          aspectRatio={aspectRatio}
-          quality={75}
-          priority={priority}
-          hoverEffect="editorial"
-          protectedImage
-          sizes={sizes}
-          containerClassName="rounded-xl sm:rounded-xl"
-          className="rounded-xl sm:rounded-xl"
-        >
-          <ViewfinderBrackets color={accentColor} />
-        </ProgressiveImage>
-      ) : (
-        <div className="w-full aspect-[16/10] bg-muted flex items-center justify-center font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground">
+  if (!src) {
+    return (
+      <div className="w-full p-1.5 sm:p-2 rounded-2xl sm:rounded-3xl border border-foreground/15 bg-background/80 shadow-xl backdrop-blur-md">
+        <div className="w-full aspect-[16/10] rounded-xl sm:rounded-2xl bg-muted flex items-center justify-center font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground">
           No preview frame
         </div>
-      )}
-    </div>
+      </div>
+    );
+  }
+
+  return (
+    <ProgressiveImage
+      src={src}
+      thumbnailSrc={thumbnailSrc ?? undefined}
+      dominantColor={dominantColor}
+      alt={alt}
+      aspectRatio={aspectRatio}
+      quality={75}
+      priority={priority}
+      hoverEffect="editorial"
+      frame="archival"
+      ringColor={accentColor}
+      glow
+      protectedImage
+      sizes={sizes}
+    >
+      <ViewfinderBrackets color={accentColor} size="md" mode="hover" />
+    </ProgressiveImage>
   );
 }
 
@@ -187,7 +170,7 @@ export const ArchivePlate = React.memo(function ArchivePlate({
         <div className={imageColClass}>
           <Link
             href={href}
-            className="group block rounded-xl focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="group block rounded-2xl sm:rounded-3xl focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <PlateFrame
               src={image.src}
@@ -201,7 +184,7 @@ export const ArchivePlate = React.memo(function ArchivePlate({
           </Link>
         </div>
 
-        <div className={`space-y-2 ${textColClass}`}>
+        <div className={cn("space-y-2", textColClass)}>
           {meta && meta.length > 0 && (
             <MonoLedger items={meta} highlightFirst={highlightFirstMeta} />
           )}
@@ -209,7 +192,11 @@ export const ArchivePlate = React.memo(function ArchivePlate({
           <Heading>
             <Link
               href={href}
-              className={`group inline-flex items-baseline gap-2 ${titleClass} text-foreground hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 rounded-sm`}
+              className={cn(
+                "group inline-flex items-baseline gap-2",
+                titleClass,
+                "text-foreground hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 rounded-sm"
+              )}
             >
               <span>{title}</span>
               {showTitleArrow && (
@@ -233,9 +220,10 @@ export const ArchivePlate = React.memo(function ArchivePlate({
     >
       <Link
         href={href}
-        className={`block rounded-xl focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${
-          isHorizontal ? horizontalGridClass : ""
-        }`}
+        className={cn(
+          "block rounded-2xl sm:rounded-3xl focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+          isHorizontal && horizontalGridClass
+        )}
       >
         <div className={imageColClass}>
           <PlateFrame
@@ -249,15 +237,17 @@ export const ArchivePlate = React.memo(function ArchivePlate({
           />
         </div>
 
-        <div className={`space-y-1.5 ${textColClass}`}>
+        <div className={cn("space-y-1.5", textColClass)}>
           {meta && meta.length > 0 && (
             <MonoLedger items={meta} highlightFirst={highlightFirstMeta} />
           )}
 
           <Heading
-            className={`${titleClass} text-foreground group-hover:text-primary transition-colors ${
-              showTitleArrow ? "inline-flex items-baseline gap-2" : ""
-            }`}
+            className={cn(
+              titleClass,
+              "text-foreground group-hover:text-primary transition-colors",
+              showTitleArrow && "inline-flex items-baseline gap-2"
+            )}
           >
             <span>{title}</span>
             {showTitleArrow && (
@@ -271,3 +261,59 @@ export const ArchivePlate = React.memo(function ArchivePlate({
     </article>
   );
 });
+
+export interface ArchiveIndexItem {
+  id: string;
+  name: string;
+  href: string;
+  meta: string;
+}
+
+export function ArchiveIndexList({
+  title,
+  ariaLabel,
+  items,
+  topBorder = false,
+}: {
+  title: string;
+  ariaLabel?: string;
+  items: ArchiveIndexItem[];
+  topBorder?: boolean;
+}) {
+  if (items.length === 0) return null;
+
+  const gridClass =
+    items.length === 1
+      ? "grid-cols-1 max-w-xl"
+      : items.length === 2
+      ? "grid-cols-1 sm:grid-cols-2"
+      : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3";
+
+  return (
+    <section
+      aria-label={ariaLabel}
+      className={cn("space-y-5", topBorder && "border-t border-border pt-10")}
+    >
+      <h2 className="font-serif text-xl sm:text-2xl font-bold tracking-[-0.015em] text-foreground">
+        {title}
+      </h2>
+      <ul className={cn("grid gap-x-8 border-t border-border", gridClass)}>
+        {items.map((item) => (
+          <li key={item.id} className="border-b border-border">
+            <Link
+              href={item.href}
+              className="group flex items-baseline justify-between gap-4 py-3.5 sm:py-4 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 rounded-sm"
+            >
+              <span className="font-serif text-lg sm:text-xl font-bold tracking-[-0.01em] text-foreground group-hover:text-primary transition-colors">
+                {item.name}
+              </span>
+              <span className="font-mono text-[11px] uppercase tracking-[0.14em] tabular-nums text-muted-foreground group-hover:text-primary transition-colors shrink-0">
+                {item.meta}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

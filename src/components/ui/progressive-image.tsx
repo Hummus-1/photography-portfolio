@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
+import { cn } from "@/lib/utils";
 
 export interface ProgressiveImageProps {
   // Source media
@@ -36,6 +37,7 @@ export interface ProgressiveImageProps {
   // Additional styling
   className?: string;
   containerClassName?: string;
+  frameClassName?: string;
   style?: React.CSSProperties;
   protectedImage?: boolean;
 
@@ -71,6 +73,7 @@ export function ProgressiveImage({
   gradient = "none",
   className = "",
   containerClassName = "",
+  frameClassName = "",
   style,
   protectedImage = true,
   children,
@@ -79,7 +82,6 @@ export function ProgressiveImage({
   simulatedDelayMs,
 }: ProgressiveImageProps) {
   const [isLoaded, setIsLoaded] = useState(false);
-  const [isHovered, setIsHovered] = useState(false);
 
   // Preferred preview source: thumbnailSrc > blurDataURL
   const previewSrc = thumbnailSrc || blurDataURL;
@@ -111,14 +113,12 @@ export function ProgressiveImage({
     none: "scale-100 transition-opacity duration-700 ease-out",
   }[hoverEffect];
 
-  // Dynamic frame styles when ringColor / glow are provided
-  const frameStyle: React.CSSProperties = {};
+  // Dynamic CSS variables for archival frame hover/focus border & safelight glow
+  const archivalVars: Record<string, string> = {};
   if (frame === "archival" && ringColor) {
-    if (isHovered) {
-      frameStyle.borderColor = `${ringColor}99`; // ~60% opacity border
-      if (glow) {
-        frameStyle.boxShadow = `0 0 45px -5px ${ringColor}55`;
-      }
+    archivalVars["--archival-border"] = `color-mix(in srgb, ${ringColor} 60%, transparent)`;
+    if (glow) {
+      archivalVars["--archival-glow"] = `0 0 45px -5px color-mix(in srgb, ${ringColor} 42%, transparent)`;
     }
   }
 
@@ -136,11 +136,12 @@ export function ProgressiveImage({
         ...aspectStyle,
         backgroundColor: dominantColor ? `${dominantColor}18` : undefined,
       }}
-      className={`relative w-full overflow-hidden select-none ${
-        fill ? "h-full" : ""
-      } ${
-        frame === "archival" ? "rounded-xl sm:rounded-2xl" : "rounded-2xl sm:rounded-3xl"
-      } ${containerClassName}`}
+      className={cn(
+        "relative w-full overflow-hidden select-none",
+        fill && "h-full",
+        frame === "archival" ? "rounded-xl sm:rounded-2xl" : "rounded-2xl",
+        containerClassName
+      )}
     >
       {/* 1. AMBIENT DOMINANT COLOR GLOW (IF PROVIDED) */}
       {dominantColor && !isLoaded && (
@@ -210,11 +211,13 @@ export function ProgressiveImage({
           quality={quality}
           draggable={false}
           onLoad={handleImageLoad}
-          className={`pointer-events-none select-none ${
-            objectFit === "contain" ? "object-contain" : "object-cover"
-          } ${hoverClasses} ${
-            isLoaded ? "opacity-100" : "opacity-0"
-          } ${className}`}
+          className={cn(
+            "pointer-events-none select-none",
+            objectFit === "contain" ? "object-contain" : "object-cover",
+            hoverClasses,
+            isLoaded ? "opacity-100" : "opacity-0",
+            className
+          )}
         />
       ) : (
         <Image
@@ -227,11 +230,13 @@ export function ProgressiveImage({
           quality={quality}
           draggable={false}
           onLoad={handleImageLoad}
-          className={`w-full h-auto block pointer-events-none select-none ${
-            objectFit === "contain" ? "object-contain" : "object-cover"
-          } ${hoverClasses} ${
-            isLoaded ? "opacity-100" : "opacity-0"
-          } ${className}`}
+          className={cn(
+            "w-full h-auto block pointer-events-none select-none",
+            objectFit === "contain" ? "object-contain" : "object-cover",
+            hoverClasses,
+            isLoaded ? "opacity-100" : "opacity-0",
+            className
+          )}
         />
       )}
 
@@ -253,13 +258,19 @@ export function ProgressiveImage({
   if (frame === "archival") {
     return (
       <div
-        style={{ ...frameStyle, ...style }}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
+        style={{ ...(archivalVars as React.CSSProperties), ...style }}
         onClick={onClick}
-        className={`group/img w-full ${fill ? "h-full" : ""} p-1.5 sm:p-2 rounded-2xl sm:rounded-3xl border border-foreground/15 bg-background/80 shadow-xl backdrop-blur-md transition-all duration-500 ${
-          onClick ? "cursor-pointer" : ""
-        }`}
+        className={cn(
+          "group/img w-full p-1.5 sm:p-2 rounded-2xl sm:rounded-3xl border border-foreground/15 bg-background/80 shadow-xl backdrop-blur-md transition-all duration-500 motion-reduce:transition-none",
+          fill && "h-full",
+          ringColor &&
+            "hover:[border-color:var(--archival-border)] group-hover:[border-color:var(--archival-border)] group-focus-within:[border-color:var(--archival-border)]",
+          ringColor &&
+            glow &&
+            "hover:[box-shadow:var(--archival-glow)] group-hover:[box-shadow:var(--archival-glow)] group-focus-within:[box-shadow:var(--archival-glow)]",
+          onClick && "cursor-pointer",
+          frameClassName
+        )}
       >
         {imageCore}
       </div>
@@ -271,9 +282,12 @@ export function ProgressiveImage({
     <div
       style={style}
       onClick={onClick}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      className={`group/img w-full ${fill ? "h-full" : ""} ${onClick ? "cursor-pointer" : ""}`}
+      className={cn(
+        "group/img w-full",
+        fill && "h-full",
+        onClick && "cursor-pointer",
+        frameClassName
+      )}
     >
       {imageCore}
     </div>

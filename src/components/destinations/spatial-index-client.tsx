@@ -1,19 +1,17 @@
 "use client";
 
-import React, { useMemo, useState, useSyncExternalStore } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { useTheme } from "@/components/theme-provider";
 import {
   getHeroGlowOpacity,
   selectBestAccentColor,
   selectBestSecondaryColor,
 } from "@/lib/color-utils";
-import { ArchivePlate, MonoLedger } from "@/components/archive-plate";
+import { ArchiveIndexList, ArchivePlate, MonoLedger } from "@/components/archive-plate";
+import { DuotoneAtmosphere, useArchivalTheme } from "@/components/darkroom";
 import { ProgressiveImage } from "@/components/ui/progressive-image";
 import type { SpatialDestination, SpatialIndexData } from "@/lib/locations";
-
-const emptySubscribe = () => () => {};
 
 function formatCoordinates(lat: number | null, lng: number | null): string | null {
   if (lat === null || lng === null) return null;
@@ -120,8 +118,8 @@ const LeadDestinationPlate = React.memo(function LeadDestinationPlate({
                       hoverEffect="subtle"
                       protectedImage
                       sizes="140px"
-                      containerClassName="rounded-md sm:rounded-md"
-                      className="rounded-md sm:rounded-md"
+                      containerClassName="rounded-md"
+                      className="rounded-md"
                     />
                   </Link>
                 ))}
@@ -321,14 +319,7 @@ export function SpatialIndexClient({ data }: { data: SpatialIndexData }) {
     destinations[0]?.id ?? null
   );
 
-  const { theme } = useTheme();
-  const mounted = useSyncExternalStore(
-    emptySubscribe,
-    () => true,
-    () => false
-  );
-  const isLight = mounted && theme === "light";
-  const canvasHex = isLight ? "#faf8f5" : "#0c0d0e";
+  const { isLight, canvasHex } = useArchivalTheme();
 
   const visibleDestinations = useMemo(() => {
     if (selectedContinentId === "all") return destinations;
@@ -395,26 +386,14 @@ export function SpatialIndexClient({ data }: { data: SpatialIndexData }) {
     <div className="w-full">
       {/* Opening Archival Masthead with Reactive Duotone Wash */}
       <section className="relative w-full overflow-hidden border-b border-border bg-background">
-        <div
-          className="absolute inset-0 pointer-events-none overflow-hidden"
-          style={{ contain: "strict" }}
-          aria-hidden="true"
-        >
-          <div
-            className="absolute inset-0 transition-opacity duration-500 motion-reduce:transition-none"
-            style={{
-              background: `radial-gradient(circle at 12% 14%, ${liveAccent} 0%, color-mix(in srgb, ${liveAccent} 45%, transparent) 22%, color-mix(in srgb, ${liveAccent} 12%, transparent) 42%, transparent 62%)`,
-              opacity: glowOpacity * 0.7,
-            }}
-          />
-          <div
-            className="absolute inset-0 transition-opacity duration-500 motion-reduce:transition-none"
-            style={{
-              background: `radial-gradient(circle at 88% 18%, ${liveSecondary} 0%, color-mix(in srgb, ${liveSecondary} 45%, transparent) 24%, color-mix(in srgb, ${liveSecondary} 12%, transparent) 44%, transparent 64%)`,
-              opacity: isLight ? glowOpacity * 0.32 : glowOpacity * 0.5,
-            }}
-          />
-        </div>
+        <DuotoneAtmosphere
+          accent={liveAccent}
+          secondary={liveSecondary}
+          opacity={glowOpacity * 0.7}
+          secondaryOpacity={isLight ? glowOpacity * 0.32 : glowOpacity * 0.5}
+          primaryAt="12% 14%"
+          secondaryAt="88% 18%"
+        />
 
         <div
           className={`relative z-10 max-w-7xl mx-auto px-4 sm:px-6 md:px-12 pt-10 sm:pt-14 ${
@@ -587,38 +566,20 @@ export function SpatialIndexClient({ data }: { data: SpatialIndexData }) {
             )}
 
             {/* Closing Regional Archives Index */}
-            {selectedContinentId === "all" && regionalArchives.length > 0 && (
-              <section aria-label="Regional archives" className="border-t border-border pt-10 space-y-5">
-                <h2 className="font-serif text-xl sm:text-2xl font-bold tracking-[-0.015em] text-foreground">
-                  Regional Archives
-                </h2>
-                <ul
-                  className={`grid gap-x-8 border-t border-border ${
-                    regionalArchives.length === 1
-                      ? "grid-cols-1 max-w-xl"
-                      : regionalArchives.length === 2
-                      ? "grid-cols-1 sm:grid-cols-2"
-                      : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
-                  }`}
-                >
-                  {regionalArchives.map((continent) => (
-                    <li key={continent.id} className="border-b border-border">
-                      <Link
-                        href={continent.href!}
-                        className="group flex items-baseline justify-between gap-4 py-3.5 sm:py-4 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 rounded-sm"
-                      >
-                        <span className="font-serif text-lg sm:text-xl font-bold tracking-[-0.01em] text-foreground group-hover:text-primary transition-colors">
-                          {continent.name}
-                        </span>
-                        <span className="font-mono text-[11px] uppercase tracking-[0.14em] tabular-nums text-muted-foreground group-hover:text-primary transition-colors shrink-0">
-                          {formatPlural(continent.destinationCount, "Place", "Places")} ·{" "}
-                          {String(continent.albumCount).padStart(2, "0")} Series
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </section>
+            {selectedContinentId === "all" && (
+              <ArchiveIndexList
+                title="Regional Archives"
+                ariaLabel="Regional archives"
+                topBorder
+                items={regionalArchives.map((continent) => ({
+                  id: continent.id,
+                  name: continent.name,
+                  href: continent.href!,
+                  meta: `${formatPlural(continent.destinationCount, "Place", "Places")} · ${String(
+                    continent.albumCount
+                  ).padStart(2, "0")} Series`,
+                }))}
+              />
             )}
           </>
         )}
