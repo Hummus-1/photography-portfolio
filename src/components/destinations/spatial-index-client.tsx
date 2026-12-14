@@ -19,13 +19,6 @@ import {
 import { ProgressiveImage } from "@/components/ui/progressive-image";
 import type { SpatialDestination, SpatialIndexData } from "@/lib/locations";
 
-function formatCoordinates(lat: number | null, lng: number | null): string | null {
-  if (lat === null || lng === null) return null;
-  const latStr = `${Math.abs(lat).toFixed(2)}° ${lat >= 0 ? "N" : "S"}`;
-  const lngStr = `${Math.abs(lng).toFixed(2)}° ${lng >= 0 ? "E" : "W"}`;
-  return `${latStr}, ${lngStr}`;
-}
-
 function formatPlural(count: number, singular: string, plural: string): string {
   return `${count} ${count === 1 ? singular : plural}`;
 }
@@ -45,12 +38,10 @@ const LeadDestinationPlate = React.memo(function LeadDestinationPlate({
     dest.customHeroColor,
     canvasHex
   );
-  const coords = formatCoordinates(dest.lat, dest.lng);
 
   const ledgerParts: string[] = [];
   if (dest.isoCode) ledgerParts.push(dest.isoCode.toUpperCase());
   ledgerParts.push(dest.continentName);
-  if (coords) ledgerParts.push(coords);
   if (dest.yearRange) ledgerParts.push(dest.yearRange);
 
   const visibleSubLocations = dest.subLocations.slice(0, 5);
@@ -203,11 +194,10 @@ const DestinationArchivePlate = React.memo(function DestinationArchivePlate({
     dest.customHeroColor,
     canvasHex
   );
-  const coords = formatCoordinates(dest.lat, dest.lng);
 
   const ledgerParts: string[] = [];
   if (dest.isoCode) ledgerParts.push(dest.isoCode.toUpperCase());
-  ledgerParts.push(coords || dest.continentName);
+  ledgerParts.push(dest.continentName);
   ledgerParts.push(`${String(dest.albumCount).padStart(2, "0")} Series`);
   ledgerParts.push(formatPlural(dest.totalStills, "Still", "Stills"));
 

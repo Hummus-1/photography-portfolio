@@ -8,7 +8,7 @@ import { getSpatialIndexData } from "@/lib/locations";
 export const metadata: Metadata = {
   title: "Spatial Index | Dani's Stills",
   description:
-    "Browse photographic monographs and regional archives indexed by continent, country, island, and verified coordinates.",
+    "Browse photographic monographs and regional archives indexed by continent, country, island, and region.",
   robots: {
     index: true,
     follow: true,
