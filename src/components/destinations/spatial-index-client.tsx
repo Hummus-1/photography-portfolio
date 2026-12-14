@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import {
@@ -9,7 +9,13 @@ import {
   selectBestSecondaryColor,
 } from "@/lib/color-utils";
 import { ArchiveIndexList, ArchivePlate, MonoLedger } from "@/components/archive-plate";
-import { DuotoneAtmosphere, useArchivalTheme } from "@/components/darkroom";
+import { useArchivalTheme } from "@/components/darkroom";
+import {
+  PageHero,
+  PageHeroVariantSwitcher,
+  PAGE_HERO_VARIANTS,
+  type PageHeroVariant,
+} from "@/components/page-hero";
 import { ProgressiveImage } from "@/components/ui/progressive-image";
 import type { SpatialDestination, SpatialIndexData } from "@/lib/locations";
 
@@ -312,12 +318,53 @@ const SingleDispatchPlate = React.memo(function SingleDispatchPlate({
   );
 });
 
+const HERO_CHANGE_EVENT = "spatial-hero-change";
+
+function subscribeHeroVariant(callback: () => void) {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener("popstate", callback);
+  window.addEventListener(HERO_CHANGE_EVENT, callback);
+  return () => {
+    window.removeEventListener("popstate", callback);
+    window.removeEventListener(HERO_CHANGE_EVENT, callback);
+  };
+}
+
+function getHeroVariantSnapshot(): PageHeroVariant {
+  if (typeof window === "undefined") return "aperture-dial";
+  const param = new URLSearchParams(window.location.search).get("hero");
+  if (param && PAGE_HERO_VARIANTS.some((v) => v.id === param)) {
+    return param as PageHeroVariant;
+  }
+  return "aperture-dial";
+}
+
+function getHeroVariantServerSnapshot(): PageHeroVariant {
+  return "aperture-dial";
+}
+
 export function SpatialIndexClient({ data }: { data: SpatialIndexData }) {
   const { destinations, continents, totals } = data;
   const [selectedContinentId, setSelectedContinentId] = useState<string>("all");
   const [activeDestId, setActiveDestId] = useState<string | null>(
     destinations[0]?.id ?? null
   );
+  const heroVariant = useSyncExternalStore(
+    subscribeHeroVariant,
+    getHeroVariantSnapshot,
+    getHeroVariantServerSnapshot
+  );
+
+  const handleSelectHeroVariant = useCallback((next: PageHeroVariant) => {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    url.searchParams.set("hero", next);
+    window.history.replaceState(null, "", url.toString());
+    window.dispatchEvent(new Event(HERO_CHANGE_EVENT));
+    if (window.scrollY > 240) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, []);
 
   const { isLight, canvasHex } = useArchivalTheme();
 
@@ -375,109 +422,105 @@ export function SpatialIndexClient({ data }: { data: SpatialIndexData }) {
     [continents]
   );
 
-  const totalLedger = [
-    formatPlural(totals.continents, "Continent", "Continents"),
-    formatPlural(totals.destinations, "Destination", "Destinations"),
-    `${totals.series} Series`,
-    formatPlural(totals.stills, "Still", "Stills"),
-  ];
+  const heroMetrics = useMemo(
+    () => [
+      {
+        value: totals.continents,
+        label: totals.continents === 1 ? "Continent" : "Continents",
+      },
+      {
+        value: totals.destinations,
+        label: totals.destinations === 1 ? "Destination" : "Destinations",
+      },
+      { value: totals.series, label: "Series" },
+      {
+        value: totals.stills,
+        label: totals.stills === 1 ? "Still" : "Stills",
+      },
+    ],
+    [totals]
+  );
+
+  const continentFilterStrip =
+    continents.length > 0 ? (
+      <div className="py-1 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+        <div
+          role="group"
+          aria-label="Filter destinations by continent"
+          className="flex flex-wrap items-center gap-x-6 gap-y-1 font-mono text-[11px] uppercase tracking-[0.14em]"
+        >
+          <button
+            type="button"
+            aria-pressed={selectedContinentId === "all"}
+            onClick={() => setSelectedContinentId("all")}
+            className={`relative min-h-[44px] inline-flex items-center py-2.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 rounded-sm tabular-nums ${
+              selectedContinentId === "all"
+                ? "text-foreground"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <span>All ({totals.destinations})</span>
+            {selectedContinentId === "all" && (
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 h-[2px] bg-primary"
+              />
+            )}
+          </button>
+
+          {continents.map((continent) => {
+            const isActive = selectedContinentId === continent.id;
+            return (
+              <button
+                key={continent.id}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => setSelectedContinentId(continent.id)}
+                className={`relative min-h-[44px] inline-flex items-center py-2.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 rounded-sm tabular-nums ${
+                  isActive
+                    ? "text-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <span>
+                  {continent.name} ({continent.destinationCount})
+                </span>
+                {isActive && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 bottom-0 h-[2px] bg-primary"
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {activeContinent?.hasOwnPage && activeContinent.href && (
+          <Link
+            href={activeContinent.href}
+            className="inline-flex items-center gap-1.5 min-h-[44px] py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 rounded-sm"
+          >
+            <span>Explore {activeContinent.name} Archive</span>
+            <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
+          </Link>
+        )}
+      </div>
+    ) : undefined;
 
   return (
     <div className="w-full">
-      {/* Opening Archival Masthead with Reactive Duotone Wash */}
-      <section className="relative w-full overflow-hidden border-b border-border bg-background">
-        <DuotoneAtmosphere
-          accent={liveAccent}
-          secondary={liveSecondary}
-          opacity={glowOpacity * 0.7}
-          secondaryOpacity={isLight ? glowOpacity * 0.32 : glowOpacity * 0.5}
-          primaryAt="12% 14%"
-          secondaryAt="88% 18%"
-        />
-
-        <div
-          className={`relative z-10 max-w-7xl mx-auto px-4 sm:px-6 md:px-12 pt-10 sm:pt-14 ${
-            continents.length > 0 ? "pb-0" : "pb-8 sm:pb-10"
-          }`}
-        >
-          <h1 className="font-serif text-[clamp(2.75rem,6.5vw,4.75rem)] font-bold tracking-[-0.025em] leading-[1.04] text-foreground text-balance">
-            Spatial Index
-          </h1>
-
-          <MonoLedger items={totalLedger} className="mt-4" />
-
-          <p className="mt-4 max-w-[60ch] font-sans text-sm sm:text-base leading-relaxed text-foreground/75">
-            Photographic monographs indexed by geography — from multi-series regional archives to single-expedition dispatches.
-          </p>
-
-          {/* Continent Underline Filter Strip */}
-          {continents.length > 0 && (
-            <div className="mt-8 sm:mt-10 pt-2 border-t border-border flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-              <div
-                role="group"
-                aria-label="Filter destinations by continent"
-                className="flex flex-wrap items-center gap-x-6 gap-y-1 font-mono text-[11px] uppercase tracking-[0.14em]"
-              >
-                <button
-                  type="button"
-                  aria-pressed={selectedContinentId === "all"}
-                  onClick={() => setSelectedContinentId("all")}
-                  className={`relative min-h-[44px] inline-flex items-center py-2.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 rounded-sm tabular-nums ${
-                    selectedContinentId === "all"
-                      ? "text-foreground"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  <span>All ({totals.destinations})</span>
-                  {selectedContinentId === "all" && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-x-0 bottom-0 h-[2px] bg-primary"
-                    />
-                  )}
-                </button>
-
-                {continents.map((continent) => {
-                  const isActive = selectedContinentId === continent.id;
-                  return (
-                    <button
-                      key={continent.id}
-                      type="button"
-                      aria-pressed={isActive}
-                      onClick={() => setSelectedContinentId(continent.id)}
-                      className={`relative min-h-[44px] inline-flex items-center py-2.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 rounded-sm tabular-nums ${
-                        isActive
-                          ? "text-foreground"
-                          : "text-muted-foreground hover:text-foreground"
-                      }`}
-                    >
-                      <span>
-                        {continent.name} ({continent.destinationCount})
-                      </span>
-                      {isActive && (
-                        <span
-                          aria-hidden="true"
-                          className="absolute inset-x-0 bottom-0 h-[2px] bg-primary"
-                        />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {activeContinent?.hasOwnPage && activeContinent.href && (
-                <Link
-                  href={activeContinent.href}
-                  className="inline-flex items-center gap-1.5 min-h-[44px] py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 rounded-sm"
-                >
-                  <span>Explore {activeContinent.name} Archive</span>
-                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
-                </Link>
-              )}
-            </div>
-          )}
-        </div>
-      </section>
+      <PageHero
+        title="Spatial Index"
+        subtitle="Photographic monographs indexed by geography — from multi-series regional archives to single-expedition dispatches."
+        metrics={heroMetrics}
+        variant={heroVariant}
+        accent={liveAccent}
+        secondary={liveSecondary}
+        glowOpacity={glowOpacity}
+        isLight={isLight}
+        bottomSlot={continentFilterStrip}
+      />
 
       {/* Main Atlas Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 py-12 sm:py-16 space-y-16 sm:space-y-24">
@@ -584,6 +627,11 @@ export function SpatialIndexClient({ data }: { data: SpatialIndexData }) {
           </>
         )}
       </div>
+
+      <PageHeroVariantSwitcher
+        value={heroVariant}
+        onChange={handleSelectHeroVariant}
+      />
     </div>
   );
 }
