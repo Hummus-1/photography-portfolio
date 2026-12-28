@@ -140,7 +140,7 @@ Every surface rejects generic SaaS chrome—no neon gradients, no heavy drop sha
 The palette anchors all UI chrome in warm paper neutrals and deep charcoal darkroom surfaces, accented by cool cobalt and muted safelight coral.
 
 ### Primary
-- **Darkroom Cobalt** (`#6184D8`): Primary brand accent, active navigation indicators, interactive focus rings, and primary action buttons paired with `#faf8f5` text in light mode or `#0c0d0e` text in dark mode.
+- **Darkroom Cobalt** (`#3B5FBF` light / `#6184D8` dark): Primary brand accent, active navigation indicators, interactive focus rings, and primary action buttons paired with `#faf8f5` text in light mode (~5.8:1 WCAG AA) or `#0c0d0e` text in dark mode.
 
 ### Secondary
 - **Safelight Coral** (`#E2856E`): Warm secondary accent evoking darkroom safelight warmth for secondary badges, supporting highlights, and complementary interactive controls.

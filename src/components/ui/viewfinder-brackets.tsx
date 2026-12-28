@@ -44,7 +44,7 @@ export function ViewfinderBrackets({
   const left = size === "md" ? "left-3 sm:left-4" : "left-3";
   const right = size === "md" ? "right-3 sm:right-4" : "right-3";
   const base =
-    "absolute opacity-0 group-hover:opacity-100 group-hover/img:opacity-100 group-focus-within:opacity-100 transition-all duration-300 motion-reduce:transition-none motion-reduce:transform-none pointer-events-none z-20";
+    "absolute opacity-0 group-hover:opacity-100 group-hover/img:opacity-100 group-focus-within:opacity-100 group-data-[highlighted=true]:opacity-100 transition-all duration-300 motion-reduce:transition-none motion-reduce:transform-none pointer-events-none z-20";
 
   return (
     <>
@@ -55,7 +55,7 @@ export function ViewfinderBrackets({
           dim,
           top,
           left,
-          "border-t-2 border-l-2 group-hover:translate-x-1 group-hover:translate-y-1 group-hover/img:translate-x-1 group-hover/img:translate-y-1 group-focus-within:translate-x-1 group-focus-within:translate-y-1"
+          "border-t-2 border-l-2 group-hover:translate-x-1 group-hover:translate-y-1 group-hover/img:translate-x-1 group-hover/img:translate-y-1 group-focus-within:translate-x-1 group-focus-within:translate-y-1 group-data-[highlighted=true]:translate-x-1 group-data-[highlighted=true]:translate-y-1"
         )}
         style={{ borderColor: color }}
       />
@@ -66,7 +66,7 @@ export function ViewfinderBrackets({
           dim,
           top,
           right,
-          "border-t-2 border-r-2 group-hover:-translate-x-1 group-hover:translate-y-1 group-hover/img:-translate-x-1 group-hover/img:translate-y-1 group-focus-within:-translate-x-1 group-focus-within:translate-y-1"
+          "border-t-2 border-r-2 group-hover:-translate-x-1 group-hover:translate-y-1 group-hover/img:-translate-x-1 group-hover/img:translate-y-1 group-focus-within:-translate-x-1 group-focus-within:translate-y-1 group-data-[highlighted=true]:-translate-x-1 group-data-[highlighted=true]:translate-y-1"
         )}
         style={{ borderColor: color }}
       />
@@ -77,7 +77,7 @@ export function ViewfinderBrackets({
           dim,
           bottom,
           left,
-          "border-b-2 border-l-2 group-hover:translate-x-1 group-hover:-translate-y-1 group-hover/img:translate-x-1 group-hover/img:-translate-y-1 group-focus-within:translate-x-1 group-focus-within:-translate-y-1"
+          "border-b-2 border-l-2 group-hover:translate-x-1 group-hover:-translate-y-1 group-hover/img:translate-x-1 group-hover/img:-translate-y-1 group-focus-within:translate-x-1 group-focus-within:-translate-y-1 group-data-[highlighted=true]:translate-x-1 group-data-[highlighted=true]:-translate-y-1"
         )}
         style={{ borderColor: color }}
       />
@@ -88,7 +88,7 @@ export function ViewfinderBrackets({
           dim,
           bottom,
           right,
-          "border-b-2 border-r-2 group-hover:-translate-x-1 group-hover:-translate-y-1 group-hover/img:-translate-x-1 group-hover/img:-translate-y-1 group-focus-within:-translate-x-1 group-focus-within:-translate-y-1"
+          "border-b-2 border-r-2 group-hover:-translate-x-1 group-hover:-translate-y-1 group-hover/img:-translate-x-1 group-hover/img:-translate-y-1 group-focus-within:-translate-x-1 group-focus-within:-translate-y-1 group-data-[highlighted=true]:-translate-x-1 group-data-[highlighted=true]:-translate-y-1"
         )}
         style={{ borderColor: color }}
       />

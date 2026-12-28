@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useId, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -66,7 +66,7 @@ export function PlateFrame({
 }: PlateFrameProps) {
   if (!src) {
     return (
-      <div className="w-full p-1.5 sm:p-2 rounded-2xl sm:rounded-3xl border border-foreground/15 bg-background/80 shadow-xl backdrop-blur-md">
+      <div className="w-full p-1.5 sm:p-2 rounded-2xl sm:rounded-3xl border border-border bg-card">
         <div className="w-full aspect-[16/10] rounded-xl sm:rounded-2xl bg-muted flex items-center justify-center font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground">
           No preview frame
         </div>
@@ -106,6 +106,7 @@ export interface ArchivePlateProps {
     priority?: boolean;
   };
   accentColor: string;
+  textAccentColor?: string;
   meta?: string[];
   highlightFirstMeta?: boolean;
   title: string;
@@ -129,6 +130,7 @@ export const ArchivePlate = React.memo(function ArchivePlate({
   href,
   image,
   accentColor,
+  textAccentColor,
   meta,
   highlightFirstMeta = false,
   title,
@@ -144,6 +146,17 @@ export const ArchivePlate = React.memo(function ArchivePlate({
   const Heading = titleAs;
   const isHorizontal = layout === "horizontal";
   const titleClass = TITLE_SIZE_CLASSES[titleSize];
+  const plateTextAccent = textAccentColor || accentColor;
+  const [isPrimaryHovered, setIsPrimaryHovered] = useState(false);
+  const [isPrimaryFocused, setIsPrimaryFocused] = useState(false);
+  const isPrimaryHighlighted = isPrimaryHovered || isPrimaryFocused;
+
+  const primaryHoverHandlers = {
+    onMouseEnter: () => setIsPrimaryHovered(true),
+    onMouseLeave: () => setIsPrimaryHovered(false),
+    onFocus: () => setIsPrimaryFocused(true),
+    onBlur: () => setIsPrimaryFocused(false),
+  };
 
   const horizontalGridClass =
     horizontalBreakpoint === "lg"
@@ -165,12 +178,20 @@ export const ArchivePlate = React.memo(function ArchivePlate({
       <article
         onMouseEnter={onActivate}
         onFocus={onActivate}
-        style={{ "--plate-accent": accentColor } as React.CSSProperties}
+        style={
+          {
+            "--plate-accent": accentColor,
+            "--plate-text-accent": plateTextAccent,
+          } as React.CSSProperties
+        }
         className={isHorizontal ? horizontalGridClass : undefined}
       >
         <div className={imageColClass}>
           <Link
             href={href}
+            tabIndex={-1}
+            data-highlighted={isPrimaryHighlighted ? "true" : undefined}
+            {...primaryHoverHandlers}
             className="group block rounded-2xl sm:rounded-3xl focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <PlateFrame
@@ -193,15 +214,25 @@ export const ArchivePlate = React.memo(function ArchivePlate({
           <Heading>
             <Link
               href={href}
+              {...primaryHoverHandlers}
               className={cn(
-                "group inline-flex items-baseline gap-2",
+                "group inline-flex items-center sm:items-baseline gap-2 min-h-[44px] sm:min-h-0",
                 titleClass,
-                "text-foreground hover:text-[var(--plate-accent)] transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 rounded-sm"
+                isPrimaryHighlighted ? "text-[var(--plate-text-accent)]" : "text-foreground",
+                "hover:text-[var(--plate-text-accent)] transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 rounded-sm"
               )}
             >
               <span>{title}</span>
               {showTitleArrow && (
-                <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-[var(--plate-accent)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+                <ArrowUpRight
+                  aria-hidden="true"
+                  className={cn(
+                    "h-4 w-4 shrink-0 transition-all motion-reduce:transform-none",
+                    isPrimaryHighlighted
+                      ? "text-[var(--plate-text-accent)] translate-x-0.5 -translate-y-0.5"
+                      : "text-muted-foreground group-hover:text-[var(--plate-text-accent)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  )}
+                />
               )}
             </Link>
           </Heading>
@@ -217,7 +248,12 @@ export const ArchivePlate = React.memo(function ArchivePlate({
     <article
       onMouseEnter={onActivate}
       onFocus={onActivate}
-      style={{ "--plate-accent": accentColor } as React.CSSProperties}
+      style={
+        {
+          "--plate-accent": accentColor,
+          "--plate-text-accent": plateTextAccent,
+        } as React.CSSProperties
+      }
       className="group"
     >
       <Link
@@ -239,7 +275,7 @@ export const ArchivePlate = React.memo(function ArchivePlate({
           />
         </div>
 
-        <div className={cn("space-y-1.5", textColClass)}>
+        <div className={cn("space-y-2", textColClass)}>
           {meta && meta.length > 0 && (
             <MonoLedger items={meta} highlightFirst={highlightFirstMeta} />
           )}
@@ -247,13 +283,16 @@ export const ArchivePlate = React.memo(function ArchivePlate({
           <Heading
             className={cn(
               titleClass,
-              "text-foreground group-hover:text-[var(--plate-accent)] transition-colors",
+              "text-foreground group-hover:text-[var(--plate-text-accent)] transition-colors",
               showTitleArrow && "inline-flex items-baseline gap-2"
             )}
           >
             <span>{title}</span>
             {showTitleArrow && (
-              <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-[var(--plate-accent)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+              <ArrowUpRight
+                aria-hidden="true"
+                className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-[var(--plate-text-accent)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all motion-reduce:transform-none"
+              />
             )}
           </Heading>
 
@@ -273,7 +312,6 @@ export interface ArchiveIndexItem {
 
 export function ArchiveIndexList({
   title,
-  ariaLabel,
   items,
   topBorder = false,
 }: {
@@ -282,6 +320,7 @@ export function ArchiveIndexList({
   items: ArchiveIndexItem[];
   topBorder?: boolean;
 }) {
+  const headingId = useId();
   if (items.length === 0) return null;
 
   const gridClass =
@@ -293,10 +332,13 @@ export function ArchiveIndexList({
 
   return (
     <section
-      aria-label={ariaLabel}
+      aria-labelledby={headingId}
       className={cn("space-y-5", topBorder && "border-t border-border pt-10")}
     >
-      <h2 className="font-serif text-xl sm:text-2xl font-bold tracking-[-0.015em] text-foreground">
+      <h2
+        id={headingId}
+        className="font-serif text-xl sm:text-2xl font-bold tracking-[-0.015em] text-foreground"
+      >
         {title}
       </h2>
       <ul className={cn("grid gap-x-8 border-t border-border", gridClass)}>

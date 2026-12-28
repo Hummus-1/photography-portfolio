@@ -223,7 +223,7 @@ export default async function HowItWorksPage() {
     <div className="flex flex-col min-h-screen bg-background text-foreground transition-colors duration-300 selection:bg-primary selection:text-primary-foreground">
       <Navigation />
 
-      <main id="main-content" className="flex-grow w-full py-12 sm:py-16 md:py-24 px-4 sm:px-6 md:px-12">
+      <main id="main-content" tabIndex={-1} className="flex-grow w-full scroll-mt-20 outline-none py-12 sm:py-16 md:py-24 px-4 sm:px-6 md:px-12">
         <div className="max-w-7xl mx-auto space-y-20 sm:space-y-28">
           {/* Opening Masthead */}
           <header className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end pb-12 sm:pb-16 border-b border-border">

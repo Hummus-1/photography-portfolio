@@ -885,7 +885,14 @@ export const getSpatialIndexData = cache(async (): Promise<SpatialIndexData> => 
       ]);
 
     if (locErr || albumErr || !locRows || !albumRows || albumRows.length === 0) {
-      return buildSpatialIndexFromRecords([], MOCK_ALBUMS_LIST as RawAlbumRow[]);
+      if (process.env.NEXT_PUBLIC_USE_MOCK_DATA === "true") {
+        return buildSpatialIndexFromRecords([], MOCK_ALBUMS_LIST as RawAlbumRow[]);
+      }
+      return {
+        destinations: [],
+        continents: [],
+        totals: { continents: 0, destinations: 0, series: 0, stills: 0 },
+      };
     }
 
     const locations: LocationRecord[] = locRows.map((row) => ({
@@ -901,6 +908,13 @@ export const getSpatialIndexData = cache(async (): Promise<SpatialIndexData> => 
 
     return buildSpatialIndexFromRecords(locations, albumRows as RawAlbumRow[]);
   } catch {
-    return buildSpatialIndexFromRecords([], MOCK_ALBUMS_LIST as RawAlbumRow[]);
+    if (process.env.NEXT_PUBLIC_USE_MOCK_DATA === "true") {
+      return buildSpatialIndexFromRecords([], MOCK_ALBUMS_LIST as RawAlbumRow[]);
+    }
+    return {
+      destinations: [],
+      continents: [],
+      totals: { continents: 0, destinations: 0, series: 0, stills: 0 },
+    };
   }
 });

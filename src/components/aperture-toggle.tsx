@@ -71,7 +71,7 @@ export function ApertureToggle() {
       onClick={handleToggle}
       aria-pressed={!isLight}
       className="group relative flex items-center justify-end gap-3 min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 py-1 px-1 rounded-full focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 cursor-pointer select-none"
-      aria-label={isLight ? "Switch to darkroom mode (F/22)" : "Switch to archival light mode (F/1.4)"}
+      aria-label="Darkroom mode"
       title={isLight ? "Switch to Dark Mode (F/22)" : "Switch to Light Mode (F/1.4)"}
     >
       {/* Aperture Status F-stop numbers */}

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 export interface ProgressiveImageProps {
@@ -82,6 +82,9 @@ export function ProgressiveImage({
   simulatedDelayMs,
 }: ProgressiveImageProps) {
   const [isLoaded, setIsLoaded] = useState(false);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const prefersReducedMotion = useReducedMotion();
+  const hasError = failedSrc === src;
 
   // Preferred preview source: thumbnailSrc > blurDataURL
   const previewSrc = thumbnailSrc || blurDataURL;
@@ -104,13 +107,18 @@ export function ProgressiveImage({
     }
   };
 
+  const handleImageError = () => {
+    setFailedSrc(src);
+    setIsLoaded(true);
+  };
+
   // Exact hover zoom classes from Curated Collections (HomeCollections.tsx & Hero.tsx)
   const hoverClasses = {
     editorial:
-      "scale-100 group-hover/img:scale-[1.02] group-hover:scale-[1.02] group-hover/img:saturate-[1.12] group-hover:saturate-[1.12] group-hover/img:contrast-[1.05] group-hover:contrast-[1.05] transition-all duration-700 ease-out",
+      "scale-100 group-hover/img:scale-[1.02] group-hover:scale-[1.02] group-data-[highlighted=true]:scale-[1.02] group-hover/img:saturate-[1.12] group-hover:saturate-[1.12] group-data-[highlighted=true]:saturate-[1.12] group-hover/img:contrast-[1.05] group-hover:contrast-[1.05] group-data-[highlighted=true]:contrast-[1.05] transition-all duration-700 ease-out motion-reduce:transition-none motion-reduce:transform-none",
     subtle:
-      "scale-100 group-hover/img:scale-[1.01] group-hover:scale-[1.01] transition-all duration-700 ease-out",
-    none: "scale-100 transition-opacity duration-700 ease-out",
+      "scale-100 group-hover/img:scale-[1.01] group-hover:scale-[1.01] group-data-[highlighted=true]:scale-[1.01] transition-all duration-700 ease-out motion-reduce:transition-none motion-reduce:transform-none",
+    none: "scale-100 transition-opacity duration-700 ease-out motion-reduce:transition-none motion-reduce:transform-none",
   }[hoverEffect];
 
   // Dynamic CSS variables for archival frame hover/focus border & safelight glow
@@ -165,7 +173,7 @@ export function ProgressiveImage({
               transition={{ duration: transitionDuration / 1000, ease: "easeOut" }}
               className="absolute inset-0 z-10 overflow-hidden pointer-events-none"
             >
-              {variant === "breathing" ? (
+              {variant === "breathing" && !prefersReducedMotion ? (
                 /* 3B: Organic luma & scale pulse while loading */
                 <motion.img
                   src={previewSrc}
@@ -185,7 +193,7 @@ export function ProgressiveImage({
                   }`}
                 />
               ) : (
-                /* Simple static blur crossfade (variant === "fade") */
+                /* Simple static blur crossfade (variant === "fade" or reduced motion) */
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img
                   src={previewSrc}
@@ -202,7 +210,18 @@ export function ProgressiveImage({
       )}
 
       {/* 3. FULL RESOLUTION HIGH-FIDELITY IMAGE MATCHING CURATED COLLECTIONS */}
-      {fill || aspectRatio ? (
+      {hasError ? (
+        <div
+          role="img"
+          aria-label={alt}
+          className={cn(
+            "w-full h-full flex items-center justify-center bg-muted text-muted-foreground font-mono text-xs uppercase tracking-[0.14em] px-4 text-center",
+            !fill && !aspectRatio && "aspect-[16/10]"
+          )}
+        >
+          Frame unavailable
+        </div>
+      ) : fill || aspectRatio ? (
         <Image
           src={src}
           alt={alt}
@@ -212,6 +231,7 @@ export function ProgressiveImage({
           quality={quality}
           draggable={false}
           onLoad={handleImageLoad}
+          onError={handleImageError}
           className={cn(
             "pointer-events-none select-none",
             objectFit === "contain" ? "object-contain" : "object-cover",
@@ -231,6 +251,7 @@ export function ProgressiveImage({
           quality={quality}
           draggable={false}
           onLoad={handleImageLoad}
+          onError={handleImageError}
           className={cn(
             "w-full h-auto block pointer-events-none select-none",
             objectFit === "contain" ? "object-contain" : "object-cover",
@@ -262,13 +283,13 @@ export function ProgressiveImage({
         style={{ ...(archivalVars as React.CSSProperties), ...style }}
         onClick={onClick}
         className={cn(
-          "group/img w-full p-1.5 sm:p-2 rounded-2xl sm:rounded-3xl border border-foreground/15 bg-background/80 shadow-xl backdrop-blur-md transition-[border-color,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
+          "group/img w-full p-1.5 sm:p-2 rounded-2xl sm:rounded-3xl border border-border bg-card transition-[border-color,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
           fill && "h-full",
           ringColor &&
-            "hover:[border-color:var(--archival-border)] group-hover:[border-color:var(--archival-border)] group-focus-within:[border-color:var(--archival-border)]",
+            "hover:[border-color:var(--archival-border)] group-hover:[border-color:var(--archival-border)] group-focus-within:[border-color:var(--archival-border)] group-data-[highlighted=true]:[border-color:var(--archival-border)]",
           ringColor &&
             glow &&
-            "hover:[box-shadow:var(--archival-glow)] group-hover:[box-shadow:var(--archival-glow)] group-focus-within:[box-shadow:var(--archival-glow)] dark:hover:[box-shadow:var(--archival-glow-dark)] dark:group-hover:[box-shadow:var(--archival-glow-dark)] dark:group-focus-within:[box-shadow:var(--archival-glow-dark)]",
+            "hover:[box-shadow:var(--archival-glow)] group-hover:[box-shadow:var(--archival-glow)] group-focus-within:[box-shadow:var(--archival-glow)] group-data-[highlighted=true]:[box-shadow:var(--archival-glow)] dark:hover:[box-shadow:var(--archival-glow-dark)] dark:group-hover:[box-shadow:var(--archival-glow-dark)] dark:group-focus-within:[box-shadow:var(--archival-glow-dark)] dark:group-data-[highlighted=true]:[box-shadow:var(--archival-glow-dark)]",
           onClick && "cursor-pointer",
           frameClassName
         )}

@@ -58,18 +58,18 @@
   --card-foreground: #151618;
   --popover: #faf8f5;
   --popover-foreground: #151618;
-  --primary: #6184D8;
+  --primary: #3B5FBF;
   --primary-foreground: #faf8f5;
   --secondary: #E2856E;
   --secondary-foreground: #151618;
   --muted: #e5dfd5;
   --muted-foreground: #5c606a;
-  --accent: #6184D8;
+  --accent: #3B5FBF;
   --accent-foreground: #faf8f5;
   --destructive: #dc2626;
   --border: #15161818;
   --input: #15161818;
-  --ring: #6184D8;
+  --ring: #3B5FBF;
 
   --sidebar: #f1ede5;
   --sidebar-foreground: #151618;
@@ -78,7 +78,7 @@
   --sidebar-accent: #e5dfd5;
   --sidebar-accent-foreground: #151618;
   --sidebar-border: #15161818;
-  --sidebar-ring: #6184D8;
+  --sidebar-ring: #3B5FBF;
 }
 
 .dark {
@@ -262,6 +262,12 @@ html.lenis {
 }
 
 @media (max-width: 767px), (pointer: coarse) {
+  .grain {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
   .grain {
     animation: none;
   }

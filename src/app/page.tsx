@@ -91,7 +91,7 @@ export default async function HomePage() {
       {/* Navigation Bar */}
       <Navigation />
 
-      <main id="main-content" className="flex-grow w-full">
+      <main id="main-content" tabIndex={-1} className="flex-grow w-full scroll-mt-20 outline-none">
         {/* 01 / INTRODUCTION - Hero Welcome & Photography Showcase */}
         <HeroShowcase featuredAlbums={featuredAlbums} />
 

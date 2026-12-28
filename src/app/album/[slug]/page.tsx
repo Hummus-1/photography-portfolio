@@ -147,7 +147,7 @@ export default async function AlbumPage({ params, searchParams }: AlbumPageProps
         </div>
       )}
       <Navigation />
-      <main id="main-content" className="flex-grow w-full">
+      <main id="main-content" tabIndex={-1} className="flex-grow w-full scroll-mt-20 outline-none">
         <AlbumViewer album={data.album} photos={data.photos} />
       </main>
     </div>

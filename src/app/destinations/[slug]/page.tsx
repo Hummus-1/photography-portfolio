@@ -68,7 +68,7 @@ export default async function LocationPage({
     <div className="flex flex-col min-h-screen bg-background text-foreground transition-colors duration-300 selection:bg-primary selection:text-primary-foreground">
       <Navigation />
 
-      <main id="main-content" className="flex-grow w-full">
+      <main id="main-content" tabIndex={-1} className="flex-grow w-full scroll-mt-20 outline-none">
         <LocationPageClient data={result} />
       </main>
 
