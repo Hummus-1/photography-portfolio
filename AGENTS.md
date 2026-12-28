@@ -35,7 +35,7 @@ Repository instructions for **Dani's Stills (`VISUAL ARCHIVE`)**, a personal pho
   - `src/app/actions/revalidate.ts` — On-demand ISR purge (`revalidateAlbumPaths`).
 - **Shared Exhibition Primitives:**
   - `src/components/page-hero.tsx`, `src/components/archive-plate.tsx`, `src/components/darkroom.tsx`, `src/components/ui/viewfinder-brackets.tsx`.
-  - `src/components/ui/progressive-image.tsx`, `src/components/ui/circular-carousel.tsx`, `src/components/image-guard.tsx`, `src/components/lightbox.tsx`, `src/components/aperture-toggle.tsx`, `src/components/color-palette-pill.tsx`.
+  - `src/components/ui/progressive-image.tsx`, `src/components/ui/circular-carousel.tsx`, `src/components/ui/infinite-spiral.tsx`, `src/components/image-guard.tsx`, `src/components/lightbox.tsx`, `src/components/aperture-toggle.tsx`, `src/components/color-palette-pill.tsx`.
 - **Data & Infra:**
   - `src/lib/locations.ts`, `src/lib/types.ts`, `src/lib/supabase.ts`, `src/lib/r2.ts`, `src/lib/color-utils.ts`, `src/lib/geocoding.ts`.
   - `supabase/migrations/` — Canonical database schema source of truth.

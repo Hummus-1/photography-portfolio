@@ -59,7 +59,7 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col bg-background text-foreground relative selection:bg-foreground selection:text-background overflow-x-hidden">
+      <body className="min-h-full flex flex-col bg-background text-foreground relative overflow-x-hidden">
         <ThemeProvider>
           <LenisProvider>
             <a

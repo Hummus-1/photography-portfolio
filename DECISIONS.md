@@ -47,3 +47,8 @@ Format:
 - **Decision:** Maintain layered protocol, header, client, and asset protections (`robots.ts`, `X-Robots-Tag: noai, noimageai`, W3C/EU TDM meta tags, `ImageGuard`, `ProgressiveImage`, WebP max-2048px derivatives). Automated GPU adversarial cloaking (Glaze/Nightshade via Modal) remains deferred.
 - **Why:** Maximizes deterrence across compliant crawlers and casual scraping without adding GPU inference cost or latency to uploads.
 - **Files:** `AI_PROTECTION_AND_SECURITY.md`, `src/app/robots.ts`, `next.config.ts`, `src/app/layout.tsx`, `src/components/image-guard.tsx`, `src/components/ui/progressive-image.tsx`
+
+### 2026-12-28 — InfiniteSpiral Hero Showcase & Home Archival Polish
+- **Decision:** Replace `ExpeditionRadarHero` on `/` with a zero-dependency CSS 3D `InfiniteSpiral` showcase (`src/components/ui/infinite-spiral.tsx`) fed round-robin from featured albums (up to 16 frames optimized via `getImageProps`), linking directly to `/album/[slug]`, and align `HeroShowcase`, `HomeCollections`, and the colophon footer with Archival Darkroom primitives (removing `01`/`02`/`05` section numbers, eyebrow kickers, and the background hairline grid).
+- **Why:** Real photography frames represent a visual journal far better than simulated radar dots while preserving rectangular aspect framing without adding WebGL/`gl-matrix` bundle weight or R2 CORS texture issues. Fixed-pool slot recycling keeps animations flicker-free, and `touch-action: pan-y` avoids hijacking Lenis scroll.
+- **Files:** `src/components/ui/infinite-spiral.tsx`, `src/components/ui/infinite-spiral.css`, `src/components/home/hero-showcase.tsx`, `src/components/home/home-collections.tsx`, `src/app/page.tsx`, `AGENTS.md`

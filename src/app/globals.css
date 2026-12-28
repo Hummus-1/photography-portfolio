@@ -51,6 +51,7 @@
 }
 
 :root {
+  color-scheme: light;
   /* Crisp Archival Matte & Gallery Canvas (Light Mode) */
   --background: #faf8f5;
   --foreground: #151618;
@@ -82,6 +83,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   /* Obsidian Darkroom & Safelight Amber (Dark Mode) */
   --background: #0c0d0e;
   --foreground: #f0ede6;
@@ -233,12 +235,12 @@ html.lenis {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--foreground);
-  opacity: 0.3;
+  background: color-mix(in srgb, var(--foreground) 22%, transparent);
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--foreground);
+  background: color-mix(in srgb, var(--foreground) 42%, transparent);
 }
 
 /* Subtle Analog Film Grain Overlay */
@@ -317,10 +319,27 @@ html.lenis {
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  body,
+  header,
+  nav,
+  main,
+  footer,
+  article,
+  section,
+  aside,
+  .card,
+  button,
+  input,
+  textarea {
+    transition: none !important;
+  }
+}
+
 /* Custom Selection style */
 ::selection {
   background: var(--primary);
-  color: #ffffff;
+  color: var(--primary-foreground);
 }
 
 /* Thinking Orb Custom Animations & Glass Utilities */
