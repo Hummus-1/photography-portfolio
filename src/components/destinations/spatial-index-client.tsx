@@ -10,17 +10,63 @@ import {
 } from "@/lib/color-utils";
 import { ArchiveIndexList, ArchivePlate, MonoLedger } from "@/components/archive-plate";
 import { useArchivalTheme } from "@/components/darkroom";
-import {
-  PageHero,
-  PageHeroVariantSwitcher,
-  PAGE_HERO_VARIANTS,
-  type PageHeroVariant,
-} from "@/components/page-hero";
+import { PageHero } from "@/components/page-hero";
 import { ProgressiveImage } from "@/components/ui/progressive-image";
 import type { SpatialDestination, SpatialIndexData } from "@/lib/locations";
 
 function formatPlural(count: number, singular: string, plural: string): string {
-  return `${count} ${count === 1 ? singular : plural}`;
+  return `${count.toLocaleString("en-US")} ${count === 1 ? singular : plural}`;
+}
+
+function SubLocationLinks({
+  subLocations,
+  parentHref,
+  maxVisible,
+  tone = "archive",
+}: {
+  subLocations: SpatialDestination["subLocations"];
+  parentHref: string;
+  maxVisible: number;
+  tone?: "lead" | "archive";
+}) {
+  if (subLocations.length === 0) return null;
+  const visible = subLocations.slice(0, maxVisible);
+  const hiddenCount = Math.max(0, subLocations.length - visible.length);
+  const linkToneClass =
+    tone === "lead" ? "text-foreground/80" : "text-muted-foreground";
+
+  return (
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs uppercase tracking-[0.12em]">
+      {visible.map((sub, idx) => (
+        <React.Fragment key={sub.id}>
+          {idx > 0 && (
+            <span aria-hidden="true" className="text-muted-foreground opacity-45">
+              ·
+            </span>
+          )}
+          <Link
+            href={sub.href}
+            className={`min-h-[44px] sm:min-h-0 inline-flex items-center py-2 sm:py-1 ${linkToneClass} hover:text-[var(--plate-accent)] transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 rounded-sm`}
+          >
+            {sub.name}
+          </Link>
+        </React.Fragment>
+      ))}
+      {hiddenCount > 0 && (
+        <>
+          <span aria-hidden="true" className="text-muted-foreground opacity-45">
+            ·
+          </span>
+          <Link
+            href={parentHref}
+            className="min-h-[44px] sm:min-h-0 inline-flex items-center py-2 sm:py-1 text-muted-foreground hover:text-[var(--plate-accent)] transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 rounded-sm"
+          >
+            +{hiddenCount} more
+          </Link>
+        </>
+      )}
+    </div>
+  );
 }
 
 const LeadDestinationPlate = React.memo(function LeadDestinationPlate({
@@ -44,8 +90,12 @@ const LeadDestinationPlate = React.memo(function LeadDestinationPlate({
   ledgerParts.push(dest.continentName);
   if (dest.yearRange) ledgerParts.push(dest.yearRange);
 
-  const visibleSubLocations = dest.subLocations.slice(0, 5);
-  const hiddenSubCount = Math.max(0, dest.subLocations.length - visibleSubLocations.length);
+  const framesGridClass =
+    dest.previewFrames.length === 1
+      ? "grid grid-cols-1 max-w-[180px] gap-2.5"
+      : dest.previewFrames.length === 2
+      ? "grid grid-cols-2 max-w-[360px] gap-2.5"
+      : "grid grid-cols-3 gap-2.5";
 
   return (
     <ArchivePlate
@@ -96,14 +146,14 @@ const LeadDestinationPlate = React.memo(function LeadDestinationPlate({
               <span className="block font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
                 Series Frames
               </span>
-              <div className="grid grid-cols-3 gap-2.5">
+              <div className={framesGridClass}>
                 {dest.previewFrames.map((frame) => (
                   <Link
                     key={frame.albumId}
                     href={`/album/${frame.slug}`}
                     title={frame.title}
                     aria-label={`Open series ${frame.title}`}
-                    className="group/thumb block rounded-md border border-border/80 bg-card/40 overflow-hidden hover:border-foreground/35 transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                    className="group/thumb block rounded-md border border-border/80 bg-card/40 overflow-hidden hover:border-[var(--plate-accent)] transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                   >
                     <ProgressiveImage
                       src={frame.url}
@@ -124,53 +174,29 @@ const LeadDestinationPlate = React.memo(function LeadDestinationPlate({
             </div>
           )}
 
-          {visibleSubLocations.length > 0 && (
+          {dest.subLocations.length > 0 && (
             <div className="space-y-1.5 pt-1">
               <span className="block font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
                 Places within {dest.name}
               </span>
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] uppercase tracking-[0.12em]">
-                {visibleSubLocations.map((sub, idx) => (
-                  <React.Fragment key={sub.id}>
-                    {idx > 0 && (
-                      <span aria-hidden="true" className="text-muted-foreground opacity-45">
-                        ·
-                      </span>
-                    )}
-                    <Link
-                      href={sub.href}
-                      className="min-h-[44px] sm:min-h-0 inline-flex items-center py-2 sm:py-1 text-foreground/80 hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 rounded-sm"
-                    >
-                      {sub.name}
-                    </Link>
-                  </React.Fragment>
-                ))}
-                {hiddenSubCount > 0 && (
-                  <>
-                    <span aria-hidden="true" className="text-muted-foreground opacity-45">
-                      ·
-                    </span>
-                    <Link
-                      href={dest.href}
-                      className="min-h-[44px] sm:min-h-0 inline-flex items-center py-2 sm:py-1 text-muted-foreground hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 rounded-sm"
-                    >
-                      +{hiddenSubCount} more
-                    </Link>
-                  </>
-                )}
-              </div>
+              <SubLocationLinks
+                subLocations={dest.subLocations}
+                parentHref={dest.href}
+                maxVisible={5}
+                tone="lead"
+              />
             </div>
           )}
 
           <div className="pt-1">
             <Link
               href={dest.href}
-              className="inline-flex items-center gap-2 min-h-[44px] sm:min-h-0 py-2.5 sm:py-2 font-mono text-xs uppercase tracking-[0.14em] text-foreground hover:text-primary border-b border-foreground/30 hover:border-primary transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 rounded-sm"
+              className="group/cta inline-flex items-center gap-2 min-h-[44px] sm:min-h-0 py-2.5 sm:py-2 font-mono text-xs uppercase tracking-[0.14em] text-foreground hover:text-[var(--plate-accent)] border-b border-foreground/30 hover:border-[var(--plate-accent)] transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 rounded-sm"
             >
               <span>
                 {dest.hasOwnPage ? `Enter ${dest.name} Archive` : "Open Series"}
               </span>
-              <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
+              <ArrowUpRight className="h-3.5 w-3.5 shrink-0 group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5 transition-transform motion-reduce:transform-none" />
             </Link>
           </div>
         </div>
@@ -201,14 +227,11 @@ const DestinationArchivePlate = React.memo(function DestinationArchivePlate({
   ledgerParts.push(`${String(dest.albumCount).padStart(2, "0")} Series`);
   ledgerParts.push(formatPlural(dest.totalStills, "Still", "Stills"));
 
-  const visibleSubLocations = dest.subLocations.slice(0, 4);
-  const hiddenSubCount = Math.max(0, dest.subLocations.length - visibleSubLocations.length);
-
   return (
     <ArchivePlate
       href={dest.href}
       layout="vertical"
-      titleAs="h3"
+      titleAs="h2"
       titleSize="archive"
       showTitleArrow
       title={dest.name}
@@ -224,37 +247,13 @@ const DestinationArchivePlate = React.memo(function DestinationArchivePlate({
         sizes: "(max-width: 768px) 100vw, 600px",
       }}
       interactiveFooter={
-        visibleSubLocations.length > 0 ? (
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] uppercase tracking-[0.12em]">
-            {visibleSubLocations.map((sub, idx) => (
-              <React.Fragment key={sub.id}>
-                {idx > 0 && (
-                  <span aria-hidden="true" className="text-muted-foreground opacity-45">
-                    ·
-                  </span>
-                )}
-                <Link
-                  href={sub.href}
-                  className="min-h-[44px] sm:min-h-0 inline-flex items-center py-2 sm:py-1 text-muted-foreground hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 rounded-sm"
-                >
-                  {sub.name}
-                </Link>
-              </React.Fragment>
-            ))}
-            {hiddenSubCount > 0 && (
-              <>
-                <span aria-hidden="true" className="text-muted-foreground opacity-45">
-                  ·
-                </span>
-                <Link
-                  href={dest.href}
-                  className="min-h-[44px] sm:min-h-0 inline-flex items-center py-2 sm:py-1 text-muted-foreground hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 rounded-sm"
-                >
-                  +{hiddenSubCount} more
-                </Link>
-              </>
-            )}
-          </div>
+        dest.subLocations.length > 0 ? (
+          <SubLocationLinks
+            subLocations={dest.subLocations}
+            parentHref={dest.href}
+            maxVisible={4}
+            tone="archive"
+          />
         ) : undefined
       }
     />
@@ -308,53 +307,62 @@ const SingleDispatchPlate = React.memo(function SingleDispatchPlate({
   );
 });
 
-const HERO_CHANGE_EVENT = "spatial-hero-change";
+const REGION_CHANGE_EVENT = "spatial-region-change";
 
-function subscribeHeroVariant(callback: () => void) {
+function subscribeRegion(callback: () => void) {
   if (typeof window === "undefined") return () => {};
   window.addEventListener("popstate", callback);
-  window.addEventListener(HERO_CHANGE_EVENT, callback);
+  window.addEventListener(REGION_CHANGE_EVENT, callback);
   return () => {
     window.removeEventListener("popstate", callback);
-    window.removeEventListener(HERO_CHANGE_EVENT, callback);
+    window.removeEventListener(REGION_CHANGE_EVENT, callback);
   };
 }
 
-function getHeroVariantSnapshot(): PageHeroVariant {
-  if (typeof window === "undefined") return "aperture-dial";
-  const param = new URLSearchParams(window.location.search).get("hero");
-  if (param && PAGE_HERO_VARIANTS.some((v) => v.id === param)) {
-    return param as PageHeroVariant;
-  }
-  return "aperture-dial";
+function getRegionParamSnapshot(): string {
+  if (typeof window === "undefined") return "";
+  return new URLSearchParams(window.location.search).get("region")?.toLowerCase() ?? "";
 }
 
-function getHeroVariantServerSnapshot(): PageHeroVariant {
-  return "aperture-dial";
+function getRegionParamServerSnapshot(): string {
+  return "";
 }
 
 export function SpatialIndexClient({ data }: { data: SpatialIndexData }) {
   const { destinations, continents, totals } = data;
-  const [selectedContinentId, setSelectedContinentId] = useState<string>("all");
+  const regionParam = useSyncExternalStore(
+    subscribeRegion,
+    getRegionParamSnapshot,
+    getRegionParamServerSnapshot
+  );
   const [activeDestId, setActiveDestId] = useState<string | null>(
     destinations[0]?.id ?? null
   );
-  const heroVariant = useSyncExternalStore(
-    subscribeHeroVariant,
-    getHeroVariantSnapshot,
-    getHeroVariantServerSnapshot
-  );
 
-  const handleSelectHeroVariant = useCallback((next: PageHeroVariant) => {
-    if (typeof window === "undefined") return;
-    const url = new URL(window.location.href);
-    url.searchParams.set("hero", next);
-    window.history.replaceState(null, "", url.toString());
-    window.dispatchEvent(new Event(HERO_CHANGE_EVENT));
-    if (window.scrollY > 240) {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-  }, []);
+  const selectedContinentId = useMemo(() => {
+    if (!regionParam) return "all";
+    const matched = continents.find(
+      (c) =>
+        c.slug?.toLowerCase() === regionParam || c.id.toLowerCase() === regionParam
+    );
+    return matched?.id ?? "all";
+  }, [continents, regionParam]);
+
+  const handleSelectContinent = useCallback(
+    (nextId: string) => {
+      if (typeof window === "undefined") return;
+      const url = new URL(window.location.href);
+      if (nextId === "all") {
+        url.searchParams.delete("region");
+      } else {
+        const target = continents.find((c) => c.id === nextId);
+        url.searchParams.set("region", target?.slug || nextId);
+      }
+      window.history.pushState(null, "", url.toString());
+      window.dispatchEvent(new Event(REGION_CHANGE_EVENT));
+    },
+    [continents]
+  );
 
   const { isLight, canvasHex } = useArchivalTheme();
 
@@ -412,37 +420,68 @@ export function SpatialIndexClient({ data }: { data: SpatialIndexData }) {
     [continents]
   );
 
-  const heroMetrics = useMemo(
-    () => [
+  const heroMetrics = useMemo(() => {
+    if (totals.destinations === 0) return [];
+    if (activeContinent) {
+      return [
+        {
+          value: activeContinent.destinationCount.toLocaleString("en-US"),
+          label: activeContinent.destinationCount === 1 ? "Destination" : "Destinations",
+        },
+        {
+          value: activeContinent.albumCount.toLocaleString("en-US"),
+          label: "Series",
+        },
+        {
+          value: activeContinent.totalStills.toLocaleString("en-US"),
+          label: activeContinent.totalStills === 1 ? "Still" : "Stills",
+        },
+      ];
+    }
+    return [
       {
-        value: totals.continents,
+        value: totals.continents.toLocaleString("en-US"),
         label: totals.continents === 1 ? "Continent" : "Continents",
       },
       {
-        value: totals.destinations,
+        value: totals.destinations.toLocaleString("en-US"),
         label: totals.destinations === 1 ? "Destination" : "Destinations",
       },
-      { value: totals.series, label: "Series" },
       {
-        value: totals.stills,
+        value: totals.series.toLocaleString("en-US"),
+        label: "Series",
+      },
+      {
+        value: totals.stills.toLocaleString("en-US"),
         label: totals.stills === 1 ? "Still" : "Stills",
       },
-    ],
-    [totals]
-  );
+    ];
+  }, [totals, activeContinent]);
+
+  const filterAnnouncement = activeContinent
+    ? `Filtered to ${activeContinent.name}: ${formatPlural(
+        visibleDestinations.length,
+        "destination",
+        "destinations"
+      )}.`
+    : `Showing all ${formatPlural(
+        visibleDestinations.length,
+        "destination",
+        "destinations"
+      )}.`;
 
   const continentFilterStrip =
     continents.length > 0 ? (
-      <div className="py-1 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
         <div
           role="group"
           aria-label="Filter destinations by continent"
-          className="flex flex-wrap items-center gap-x-6 gap-y-1 font-mono text-[11px] uppercase tracking-[0.14em]"
+          className="flex flex-wrap items-center gap-x-6 gap-y-1 font-mono text-xs uppercase tracking-[0.14em]"
         >
           <button
             type="button"
             aria-pressed={selectedContinentId === "all"}
-            onClick={() => setSelectedContinentId("all")}
+            onClick={() => handleSelectContinent("all")}
             className={`relative min-h-[44px] inline-flex items-center py-2.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 rounded-sm tabular-nums ${
               selectedContinentId === "all"
                 ? "text-foreground"
@@ -453,7 +492,8 @@ export function SpatialIndexClient({ data }: { data: SpatialIndexData }) {
             {selectedContinentId === "all" && (
               <span
                 aria-hidden="true"
-                className="absolute inset-x-0 bottom-0 h-[2px] bg-primary"
+                className="absolute inset-x-0 bottom-0 h-[2px] transition-colors duration-300"
+                style={{ backgroundColor: liveAccent }}
               />
             )}
           </button>
@@ -465,7 +505,7 @@ export function SpatialIndexClient({ data }: { data: SpatialIndexData }) {
                 key={continent.id}
                 type="button"
                 aria-pressed={isActive}
-                onClick={() => setSelectedContinentId(continent.id)}
+                onClick={() => handleSelectContinent(continent.id)}
                 className={`relative min-h-[44px] inline-flex items-center py-2.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 rounded-sm tabular-nums ${
                   isActive
                     ? "text-foreground"
@@ -478,7 +518,8 @@ export function SpatialIndexClient({ data }: { data: SpatialIndexData }) {
                 {isActive && (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-0 bottom-0 h-[2px] bg-primary"
+                    className="absolute inset-x-0 bottom-0 h-[2px] transition-colors duration-300"
+                    style={{ backgroundColor: liveAccent }}
                   />
                 )}
               </button>
@@ -489,9 +530,11 @@ export function SpatialIndexClient({ data }: { data: SpatialIndexData }) {
         {activeContinent?.hasOwnPage && activeContinent.href && (
           <Link
             href={activeContinent.href}
-            className="inline-flex items-center gap-1.5 min-h-[44px] py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 rounded-sm"
+            className="inline-flex items-center gap-1.5 min-h-[44px] py-2 font-mono text-xs uppercase tracking-[0.14em] text-foreground/80 hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 rounded-sm"
           >
-            <span>Explore {activeContinent.name} Archive</span>
+            <span className="border-b border-border hover:border-foreground/50 pb-0.5 transition-colors">
+              Open {activeContinent.name} Exhibition
+            </span>
             <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
           </Link>
         )}
@@ -500,11 +543,15 @@ export function SpatialIndexClient({ data }: { data: SpatialIndexData }) {
 
   return (
     <div className="w-full">
+      <p className="sr-only" aria-live="polite" aria-atomic="true">
+        {filterAnnouncement}
+      </p>
+
       <PageHero
-        title="Spatial Index"
-        subtitle="Photographic monographs indexed by geography — from multi-series regional archives to single-expedition dispatches."
+        title="Spatial"
+        italicSuffix="Index"
+        subtitle="Photographs organized by place — explore multi-series destination archives or jump straight into single-trip stories."
         metrics={heroMetrics}
-        variant={heroVariant}
         accent={liveAccent}
         secondary={liveSecondary}
         glowOpacity={glowOpacity}
@@ -525,8 +572,8 @@ export function SpatialIndexClient({ data }: { data: SpatialIndexData }) {
             {selectedContinentId !== "all" && (
               <button
                 type="button"
-                onClick={() => setSelectedContinentId("all")}
-                className="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 border border-border rounded-full font-mono text-[11px] uppercase tracking-[0.14em] text-foreground hover:border-primary hover:text-primary transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                onClick={() => handleSelectContinent("all")}
+                className="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 border border-border rounded-full font-mono text-xs uppercase tracking-[0.14em] text-foreground hover:border-primary hover:text-primary transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
               >
                 Show All Destinations
               </button>
@@ -573,7 +620,7 @@ export function SpatialIndexClient({ data }: { data: SpatialIndexData }) {
                       ? "Single-Series Dispatches"
                       : "Published Destinations"}
                   </h2>
-                  <span className="font-mono text-[11px] uppercase tracking-[0.14em] tabular-nums text-muted-foreground">
+                  <span className="font-mono text-xs uppercase tracking-[0.14em] tabular-nums text-muted-foreground">
                     Direct to Monograph ·{" "}
                     {formatPlural(gridSingleDestinations.length, "Place", "Places")}
                   </span>
@@ -617,11 +664,6 @@ export function SpatialIndexClient({ data }: { data: SpatialIndexData }) {
           </>
         )}
       </div>
-
-      <PageHeroVariantSwitcher
-        value={heroVariant}
-        onChange={handleSelectHeroVariant}
-      />
     </div>
   );
 }

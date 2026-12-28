@@ -102,7 +102,7 @@ export default function LoadingLabPage() {
     <div className="flex flex-col min-h-screen bg-background text-foreground transition-colors duration-300 selection:bg-primary selection:text-white">
       <Navigation />
 
-      <main className="flex-grow w-full py-8 sm:py-12 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto space-y-10">
+      <main id="main-content" className="flex-grow w-full py-8 sm:py-12 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto space-y-10">
         
         {/* Header Breadcrumb & Title */}
         <div className="space-y-4 border-b border-foreground/10 pb-8">

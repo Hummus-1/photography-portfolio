@@ -91,11 +91,13 @@ export default async function HomePage() {
       {/* Navigation Bar */}
       <Navigation />
 
-      {/* 01 / INTRODUCTION - Hero Welcome & Photography Showcase */}
-      <HeroShowcase featuredAlbums={featuredAlbums} />
+      <main id="main-content" className="flex-grow w-full">
+        {/* 01 / INTRODUCTION - Hero Welcome & Photography Showcase */}
+        <HeroShowcase featuredAlbums={featuredAlbums} />
 
-      {/* 02 / EXHIBITION SERIES - Curated Collections Diptych */}
-      <HomeCollections albums={featuredAlbums} />
+        {/* 02 / EXHIBITION SERIES - Curated Collections Diptych */}
+        <HomeCollections albums={featuredAlbums} />
+      </main>
 
       {/* 03 / SPATIAL INDEX - Spatial Locations */}
       {/* <SpatialAtlasTeaser albums={featuredAlbums} /> */}

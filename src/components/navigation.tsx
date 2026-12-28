@@ -45,10 +45,10 @@ export function Navigation() {
         {/* Brand Logo Header */}
         <Link
           href="/"
-          className="group flex items-center gap-2.5 sm:gap-3 py-1 transition-all"
+          className="group flex items-center gap-2.5 sm:gap-3 py-1 rounded-sm focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 transition-all"
         >
           {/* Viewfinder Icon Glass Container */}
-          <div className="relative p-1.5 sm:p-2 rounded-xl border border-foreground/10 bg-foreground/[0.03] group-hover:border-primary/40 group-hover:bg-primary/10 group-hover:shadow-[0_0_15px_rgba(217,107,39,0.15)] transition-all duration-300 flex items-center justify-center shrink-0">
+          <div className="relative p-1.5 sm:p-2 rounded-xl border border-foreground/10 bg-foreground/[0.03] group-hover:border-primary/40 group-hover:bg-primary/10 transition-all duration-300 flex items-center justify-center shrink-0">
             <Logo className="h-5 w-5 sm:h-6 sm:w-6 text-foreground" />
             
             {/* Corner Tech Accents */}
@@ -70,10 +70,11 @@ export function Navigation() {
 
         {/* Desktop Links & Aperture Switcher */}
         <div className="flex items-center gap-2.5 sm:gap-8">
-          <nav className="hidden sm:flex items-center gap-6 md:gap-8 text-xs font-mono tracking-widest uppercase">
+          <nav aria-label="Primary navigation" className="hidden sm:flex items-center gap-6 md:gap-8 text-xs font-mono tracking-widest uppercase">
             <Link
               href="/"
-              className={`relative py-1 transition-colors duration-300 ${
+              aria-current={pathname === "/" ? "page" : undefined}
+              className={`relative py-1 rounded-sm focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 transition-colors duration-300 ${
                 pathname === "/" ? "text-primary font-bold" : "text-foreground/70 hover:text-foreground"
               }`}
             >
@@ -85,7 +86,8 @@ export function Navigation() {
 
             <Link
               href="/destinations"
-              className={`relative py-1 transition-colors duration-300 ${
+              aria-current={pathname?.startsWith("/destinations") ? "page" : undefined}
+              className={`relative py-1 rounded-sm focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 transition-colors duration-300 ${
                 pathname?.startsWith("/destinations") ? "text-primary font-bold" : "text-foreground/70 hover:text-foreground"
               }`}
             >
@@ -98,7 +100,8 @@ export function Navigation() {
             {isAdmin && (
               <Link
                 href="/limonada"
-                className={`relative py-1 transition-colors duration-300 ${
+                aria-current={pathname?.startsWith("/limonada") ? "page" : undefined}
+                className={`relative py-1 rounded-sm focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 transition-colors duration-300 ${
                   pathname?.startsWith("/limonada") ? "text-primary font-bold" : "text-foreground/70 hover:text-foreground"
                 }`}
               >
@@ -111,7 +114,8 @@ export function Navigation() {
 
             <Link
               href="/how-it-works"
-              className={`relative py-1 transition-colors duration-300 ${
+              aria-current={pathname === "/how-it-works" ? "page" : undefined}
+              className={`relative py-1 rounded-sm focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 transition-colors duration-300 ${
                 pathname === "/how-it-works" ? "text-primary font-bold" : "text-foreground/70 hover:text-foreground"
               }`}
             >
@@ -123,7 +127,8 @@ export function Navigation() {
 
             <Link
               href="/about"
-              className={`relative py-1 transition-colors duration-300 ${
+              aria-current={pathname === "/about" ? "page" : undefined}
+              className={`relative py-1 rounded-sm focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 transition-colors duration-300 ${
                 pathname === "/about" ? "text-primary font-bold" : "text-foreground/70 hover:text-foreground"
               }`}
             >
@@ -141,8 +146,11 @@ export function Navigation() {
 
           {/* Mobile Menu Toggle Button */}
           <button
+            type="button"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="sm:hidden min-h-[44px] min-w-[44px] p-2.5 rounded-full border border-foreground/15 bg-background/80 text-foreground hover:border-primary active:scale-95 transition-all cursor-pointer flex items-center justify-center"
+            aria-expanded={isMobileMenuOpen}
+            aria-controls="mobile-nav-drawer"
+            className="sm:hidden min-h-[44px] min-w-[44px] p-2.5 rounded-full border border-foreground/15 bg-background/80 text-foreground hover:border-primary active:scale-95 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 transition-all cursor-pointer flex items-center justify-center"
             aria-label="Toggle navigation menu"
           >
             {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -154,6 +162,7 @@ export function Navigation() {
       <AnimatePresence>
         {isMobileMenuOpen && (
           <motion.div
+            id="mobile-nav-drawer"
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
@@ -162,7 +171,8 @@ export function Navigation() {
           >
             <Link
               href="/"
-              className={`flex items-center gap-3 py-3 px-4 rounded-xl border transition-all ${
+              aria-current={pathname === "/" ? "page" : undefined}
+              className={`flex items-center gap-3 py-3 px-4 rounded-xl border focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 transition-all ${
                 pathname === "/"
                   ? "border-primary/50 bg-primary/10 text-primary font-bold"
                   : "border-foreground/10 text-foreground/80 hover:bg-foreground/5"
@@ -174,7 +184,8 @@ export function Navigation() {
 
             <Link
               href="/destinations"
-              className={`flex items-center gap-3 py-3 px-4 rounded-xl border transition-all ${
+              aria-current={pathname?.startsWith("/destinations") ? "page" : undefined}
+              className={`flex items-center gap-3 py-3 px-4 rounded-xl border focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 transition-all ${
                 pathname?.startsWith("/destinations")
                   ? "border-primary/50 bg-primary/10 text-primary font-bold"
                   : "border-foreground/10 text-foreground/80 hover:bg-foreground/5"
@@ -187,7 +198,8 @@ export function Navigation() {
             {isAdmin && (
               <Link
                 href="/limonada"
-                className={`flex items-center gap-3 py-3 px-4 rounded-xl border transition-all ${
+                aria-current={pathname?.startsWith("/limonada") ? "page" : undefined}
+                className={`flex items-center gap-3 py-3 px-4 rounded-xl border focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 transition-all ${
                   pathname?.startsWith("/limonada")
                     ? "border-primary/50 bg-primary/10 text-primary font-bold"
                     : "border-foreground/10 text-foreground/80 hover:bg-foreground/5"
@@ -200,7 +212,8 @@ export function Navigation() {
 
             <Link
               href="/how-it-works"
-              className={`flex items-center gap-3 py-3 px-4 rounded-xl border transition-all ${
+              aria-current={pathname === "/how-it-works" ? "page" : undefined}
+              className={`flex items-center gap-3 py-3 px-4 rounded-xl border focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 transition-all ${
                 pathname === "/how-it-works"
                   ? "border-primary/50 bg-primary/10 text-primary font-bold"
                   : "border-foreground/10 text-foreground/80 hover:bg-foreground/5"
@@ -212,7 +225,8 @@ export function Navigation() {
 
             <Link
               href="/about"
-              className={`flex items-center gap-3 py-3 px-4 rounded-xl border transition-all ${
+              aria-current={pathname === "/about" ? "page" : undefined}
+              className={`flex items-center gap-3 py-3 px-4 rounded-xl border focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 transition-all ${
                 pathname === "/about"
                   ? "border-primary/50 bg-primary/10 text-primary font-bold"
                   : "border-foreground/10 text-foreground/80 hover:bg-foreground/5"

@@ -23,7 +23,7 @@ export function MonoLedger({
   return (
     <div
       className={cn(
-        "font-mono text-[11px] uppercase tracking-[0.14em] tabular-nums text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1",
+        "font-mono text-xs uppercase tracking-[0.14em] tabular-nums text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1",
         className
       )}
     >
@@ -309,8 +309,12 @@ export function ArchiveIndexList({
               <span className="font-serif text-lg sm:text-xl font-bold tracking-[-0.01em] text-foreground group-hover:text-primary transition-colors">
                 {item.name}
               </span>
-              <span className="font-mono text-[11px] uppercase tracking-[0.14em] tabular-nums text-muted-foreground group-hover:text-primary transition-colors shrink-0">
-                {item.meta}
+              <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] tabular-nums text-muted-foreground group-hover:text-primary transition-colors shrink-0">
+                <span>{item.meta}</span>
+                <ArrowUpRight
+                  aria-hidden="true"
+                  className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70 group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all motion-reduce:transform-none"
+                />
               </span>
             </Link>
           </li>

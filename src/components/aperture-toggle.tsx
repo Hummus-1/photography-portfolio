@@ -1,11 +1,12 @@
 "use client";
 
 import { useTheme } from "./theme-provider";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 
 export function ApertureToggle() {
   const { theme, toggleTheme } = useTheme();
+  const prefersReducedMotion = useReducedMotion();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -14,6 +15,7 @@ export function ApertureToggle() {
 
   const currentTheme = mounted ? theme : "dark";
   const isLight = currentTheme === "light";
+  const animDuration = prefersReducedMotion ? 0 : 0.35;
 
   const handleToggle = (e: React.MouseEvent<HTMLButtonElement>) => {
     const nextTheme = isLight ? "dark" : "light";
@@ -65,16 +67,21 @@ export function ApertureToggle() {
 
   return (
     <button
+      type="button"
       onClick={handleToggle}
-      className="group relative flex items-center gap-3 focus:outline-none cursor-pointer select-none"
-      aria-label="Toggle theme"
+      aria-pressed={!isLight}
+      className="group relative flex items-center justify-end gap-3 min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 py-1 px-1 rounded-full focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 cursor-pointer select-none"
+      aria-label={isLight ? "Switch to darkroom mode (F/22)" : "Switch to archival light mode (F/1.4)"}
       title={isLight ? "Switch to Dark Mode (F/22)" : "Switch to Light Mode (F/1.4)"}
     >
       {/* Aperture Status F-stop numbers */}
-      <div className="h-6 overflow-hidden relative w-12 text-right text-xs font-mono uppercase tracking-widest text-foreground/80">
+      <div
+        aria-hidden="true"
+        className="h-6 overflow-hidden relative w-12 text-right text-xs font-mono uppercase tracking-widest text-foreground/80"
+      >
         <motion.div
           animate={{ y: isLight ? 0 : -24 }}
-          transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: animDuration, ease: [0.16, 1, 0.3, 1] }}
           className="absolute top-0 left-0 w-full flex flex-col"
         >
           <span className="h-6 flex items-center justify-end font-medium">F/1.4</span>
@@ -83,8 +90,9 @@ export function ApertureToggle() {
       </div>
 
       {/* Camera Lens Aperture Ring SVG */}
-      <div className="relative h-9 w-9 rounded-full border border-foreground/25 group-hover:border-foreground/50 transition-colors duration-200 flex items-center justify-center overflow-hidden bg-background/50 backdrop-blur-xs">
+      <div className="relative h-9 w-9 rounded-full border border-foreground/25 group-hover:border-foreground/50 transition-colors duration-200 flex items-center justify-center overflow-hidden bg-background/50 backdrop-blur-xs shrink-0">
         <motion.svg
+          aria-hidden="true"
           width="24"
           height="24"
           viewBox="0 0 24 24"
@@ -95,8 +103,8 @@ export function ApertureToggle() {
           strokeLinejoin="round"
           className="text-foreground"
           animate={{ rotate: isLight ? 0 : 180 }}
-          whileHover={{ rotate: isLight ? 30 : 210 }}
-          transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+          whileHover={prefersReducedMotion ? undefined : { rotate: isLight ? 30 : 210 }}
+          transition={{ duration: animDuration, ease: [0.16, 1, 0.3, 1] }}
         >
           {/* Outer Ring */}
           <circle cx="12" cy="12" r="9.5" strokeWidth="1.2" />
@@ -107,7 +115,7 @@ export function ApertureToggle() {
               rotate: isLight ? 0 : 45,
               scale: isLight ? 1 : 0.85,
             }}
-            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: animDuration, ease: [0.16, 1, 0.3, 1] }}
             style={{ transformOrigin: "12px 12px" }}
           >
             <line x1="12" y1="2.5" x2="12" y2="6.5" />
@@ -131,7 +139,7 @@ export function ApertureToggle() {
               r: isLight ? 6.5 : 2.5,
               fillOpacity: isLight ? 0.08 : 0.35,
             }}
-            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: animDuration, ease: [0.16, 1, 0.3, 1] }}
             fill="currentColor"
           />
         </motion.svg>

@@ -68,9 +68,9 @@ export default async function LocationPage({
     <div className="flex flex-col min-h-screen bg-background text-foreground transition-colors duration-300 selection:bg-primary selection:text-primary-foreground">
       <Navigation />
 
-      <div className="flex-grow w-full">
+      <main id="main-content" className="flex-grow w-full">
         <LocationPageClient data={result} />
-      </div>
+      </main>
 
       <footer className="mt-auto w-full py-12 px-4 sm:px-6 md:px-12 border-t border-border bg-background text-xs font-mono uppercase tracking-widest text-muted-foreground">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">

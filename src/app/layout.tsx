@@ -62,9 +62,15 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-background text-foreground relative selection:bg-foreground selection:text-background overflow-x-hidden">
         <ThemeProvider>
           <LenisProvider>
+            <a
+              href="#main-content"
+              className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-full focus:bg-foreground focus:text-background focus:font-mono focus:text-xs focus:uppercase focus:tracking-widest focus:shadow-lg focus:outline-none focus:ring-3 focus:ring-ring/50"
+            >
+              Skip to content
+            </a>
             <ImageGuard />
             <div className="grain" />
-            <main className="flex-grow flex flex-col">{children}</main>
+            <div className="flex-grow flex flex-col">{children}</div>
             <Toaster position="bottom-right" richColors />
           </LenisProvider>
         </ThemeProvider>

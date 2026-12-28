@@ -35,7 +35,7 @@ export default async function DestinationsPage() {
     <div className="flex flex-col min-h-screen bg-background text-foreground transition-colors duration-300 selection:bg-primary selection:text-primary-foreground">
       <Navigation />
 
-      <main className="flex-grow w-full">
+      <main id="main-content" className="flex-grow w-full">
         <SpatialIndexClient data={data} />
       </main>
 
@@ -45,16 +45,16 @@ export default async function DestinationsPage() {
             <span className="text-balance tracking-wider sm:tracking-widest">
               © {new Date().getFullYear()} Daniel García. All Rights Reserved.
             </span>
-            <span className="hidden sm:inline text-border">•</span>
-            <span className="text-[11px] normal-case tracking-normal">
+            <span aria-hidden="true" className="hidden sm:inline text-border">•</span>
+            <span className="text-xs normal-case tracking-normal">
               No AI Training / Text &amp; Data Mining Reserved
             </span>
           </div>
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-[11px] hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 rounded-sm min-h-[44px] sm:min-h-0 py-2.5 sm:py-1"
+            className="group inline-flex items-center gap-2 text-xs hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 rounded-sm min-h-[44px] sm:min-h-0 py-2.5 sm:py-1"
           >
-            <Images className="h-3.5 w-3.5 text-primary" />
+            <Images className="h-3.5 w-3.5 text-primary transition-transform group-hover:scale-105 motion-reduce:transform-none" />
             <span>Exhibition</span>
           </Link>
         </div>
