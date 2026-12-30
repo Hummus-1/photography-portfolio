@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import { Navigation } from "@/components/navigation";
+import { Footer } from "@/components/footer";
 import { ProgressiveImage } from "@/components/ui/progressive-image";
 import {
   Camera,
   MapPin,
   Mail,
-  Globe,
   ArrowUpRight,
   Check,
   Copy,
@@ -330,20 +330,7 @@ export default function AboutPage() {
         </div>
       </main>
 
-      {/* Footer */}
-      <footer className="w-full py-12 px-6 md:px-12 border-t border-foreground/10 bg-background text-xs font-mono uppercase tracking-widest text-foreground/40">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
-            <span>© {new Date().getFullYear()} Daniel García. All Rights Reserved.</span>
-            <span className="hidden sm:inline text-foreground/20">•</span>
-            <span className="text-[10px] text-foreground/35 normal-case tracking-normal">No AI Training / Text & Data Mining Reserved</span>
-          </div>
-          <div className="flex items-center gap-2 text-[10px]">
-            <Globe className="h-3.5 w-3.5 text-primary" />
-            <span>Santa Cruz de Tenerife</span>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }

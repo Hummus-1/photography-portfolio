@@ -1,8 +1,7 @@
 import { Metadata } from "next";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { Globe } from "lucide-react";
 import { Navigation } from "@/components/navigation";
+import { Footer } from "@/components/footer";
 import { LocationPageClient } from "@/components/destinations/location-page-client";
 import { getActiveLocationSlugs, getLocationPageData } from "@/lib/locations";
 
@@ -72,26 +71,7 @@ export default async function LocationPage({
         <LocationPageClient data={result} />
       </main>
 
-      <footer className="mt-auto w-full py-12 px-4 sm:px-6 md:px-12 border-t border-border bg-background text-xs font-mono uppercase tracking-widest text-muted-foreground">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 text-center sm:text-left">
-            <span className="text-balance tracking-wider sm:tracking-widest">
-              © {new Date().getFullYear()} Daniel García. All Rights Reserved.
-            </span>
-            <span className="hidden sm:inline text-border">•</span>
-            <span className="text-[11px] normal-case tracking-normal">
-              No AI Training / Text &amp; Data Mining Reserved
-            </span>
-          </div>
-          <Link
-            href="/destinations"
-            className="inline-flex items-center gap-2 text-[11px] hover:text-primary transition-colors"
-          >
-            <Globe className="h-3.5 w-3.5 text-primary" />
-            <span>Spatial Index</span>
-          </Link>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }

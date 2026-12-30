@@ -121,7 +121,7 @@ export function InfiniteSpiral<
   const activeItemIdxRef = useRef<number>(0);
   const isDraggingRef = useRef(false);
   const suppressClickRef = useRef(false);
-  const effectiveGeomRef = useRef({ radius, verticalSpacing });
+  const effectiveGeomRef = useRef({ radius, verticalSpacing, cardsPerTurn });
   const dragRef = useRef<{
     pointerId: number;
     pointerType: string;
@@ -291,7 +291,7 @@ export function InfiniteSpiral<
       const geom = effectiveGeomRef.current;
       const offset = slot - progress;
       const y = offset * geom.verticalSpacing;
-      const angleDeg = offset * (360 / cfg.cardsPerTurn) + cfg.rotation;
+      const angleDeg = offset * (360 / geom.cardsPerTurn) + cfg.rotation;
       const facing = Math.cos(angleDeg * TO_RAD);
       const isHighlighted =
         hoveredSlotRef.current !== null
@@ -324,19 +324,41 @@ export function InfiniteSpiral<
       const rect = root.getBoundingClientRect();
       if (!rect.width) return;
 
-      // Tighten helix radius on narrow phones so photographs stay readable (~0.8x instead of 0.52x)
+      // Tighten helix on narrow phones using fewer cards per turn + exact non-intersection floor
+      // so adjacent 3D cards stay legible without ever cutting through one another's planes.
       const isNarrow = rect.width < 460;
-      const effRadius = isNarrow ? Math.round(cfg.radius * 0.62) : cfg.radius;
+      const effCardsPerTurn = isNarrow
+        ? Math.max(3, Math.min(cfg.cardsPerTurn, 5))
+        : Math.max(3, cfg.cardsPerTurn);
       const effSpacing = isNarrow
-        ? Math.round(cfg.verticalSpacing * 0.85)
+        ? Math.max(
+            Math.round(cfg.verticalSpacing * 0.96),
+            Math.ceil(cfg.cardHeight * 0.52)
+          )
         : cfg.verticalSpacing;
+      const desiredRadius = isNarrow
+        ? Math.round(cfg.radius * 0.72)
+        : cfg.radius;
+      const minSafeRadius =
+        effSpacing < cfg.cardHeight
+          ? Math.ceil(cfg.cardWidth / 2 / Math.tan(Math.PI / effCardsPerTurn)) +
+            16
+          : 0;
+      const effRadius = Math.max(desiredRadius, minSafeRadius);
+
       effectiveGeomRef.current = {
         radius: effRadius,
         verticalSpacing: effSpacing,
+        cardsPerTurn: effCardsPerTurn,
       };
 
-      const naturalSpan = 2 * effRadius + cfg.cardWidth + (isNarrow ? 16 : 24);
-      const scale = Math.min(1, (rect.width * (isNarrow ? 0.94 : 0.92)) / naturalSpan);
+      const naturalSpan =
+        2 * Math.hypot(effRadius, cfg.cardWidth / 2) * 1.05 +
+        (isNarrow ? 16 : 24);
+      const scale = Math.min(
+        1,
+        (rect.width * (isNarrow ? 0.94 : 0.92)) / naturalSpan
+      );
       scaleEl.style.transform = `scale(${scale.toFixed(4)})`;
     };
 

@@ -4,6 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { EXIFData } from "@/lib/types";
 import { Navigation } from "@/components/navigation";
+import { Footer } from "@/components/footer";
 import { ArchitectureDiagram } from "@/components/how-it-works/architecture-diagram";
 import {
   PipelineSimulator,
@@ -392,18 +393,7 @@ export default async function HowItWorksPage() {
         </div>
       </main>
 
-      <footer className="w-full py-12 px-4 sm:px-6 md:px-12 border-t border-border bg-background text-xs font-mono uppercase tracking-widest text-muted-foreground">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 text-center sm:text-left">
-            <span>© {new Date().getFullYear()} Daniel García. All Rights Reserved.</span>
-            <span className="hidden sm:inline text-border">•</span>
-            <span className="text-[11px] normal-case tracking-normal">
-              No AI Training / Text &amp; Data Mining Reserved
-            </span>
-          </div>
-          <span className="text-[11px]">Architecture &amp; System Colophon</span>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }

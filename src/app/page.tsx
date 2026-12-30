@@ -1,9 +1,10 @@
 import { supabase } from "@/lib/supabase";
 import { Navigation } from "@/components/navigation";
+import { Footer } from "@/components/footer";
 import { HeroShowcase } from "@/components/home/hero-showcase";
 import { HomeCollections, AlbumWithPhotos } from "@/components/home/home-collections";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 export const metadata = {
   title: "Daniel García | Photography & Visual Portfolio",
@@ -181,58 +182,7 @@ export default async function HomePage() {
         )}
       </main>
 
-      <footer className="w-full py-10 sm:py-12 px-4 sm:px-6 md:px-12 border-t border-border bg-background">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-6 pb-8 border-b border-border">
-            <div className="flex flex-wrap items-baseline">
-              <span className="font-serif text-base font-bold tracking-wider text-foreground">
-                DANI&apos;S STILLS
-              </span>
-              <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground ml-3">
-                Visual Archive
-              </span>
-            </div>
-
-            <nav
-              aria-label="Footer navigation"
-              className="flex flex-wrap items-center gap-x-6 gap-y-1 text-xs font-mono uppercase tracking-[0.12em] text-muted-foreground"
-            >
-              <Link
-                href="/destinations"
-                className="min-h-[44px] sm:min-h-0 min-w-[44px] sm:min-w-0 inline-flex items-center py-2.5 sm:py-0.5 hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 rounded-sm"
-              >
-                Spatial Index
-              </Link>
-              <Link
-                href="/how-it-works"
-                className="min-h-[44px] sm:min-h-0 min-w-[44px] sm:min-w-0 inline-flex items-center py-2.5 sm:py-0.5 hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 rounded-sm"
-              >
-                How It Works
-              </Link>
-              <Link
-                href="/about"
-                className="min-h-[44px] sm:min-h-0 min-w-[44px] sm:min-w-0 inline-flex items-center py-2.5 sm:py-0.5 hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 rounded-sm"
-              >
-                About
-              </Link>
-              <a
-                href="https://www.danigh.dev/"
-                target="_blank"
-                rel="noreferrer"
-                className="min-h-[44px] sm:min-h-0 min-w-[44px] sm:min-w-0 inline-flex items-center gap-1 py-2.5 sm:py-0.5 hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 rounded-sm"
-              >
-                <span>danigh.dev</span>
-                <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
-              </a>
-            </nav>
-          </div>
-
-          <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[11px] font-mono text-muted-foreground">
-            <span>© {new Date().getFullYear()} Daniel García. All Rights Reserved.</span>
-            <span>No AI Training / Text &amp; Data Mining Reserved</span>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { Metadata } from "next";
 import { createClient } from "@supabase/supabase-js";
 import { supabase as publicSupabase } from "@/lib/supabase";
 import { Navigation } from "@/components/navigation";
+import { Footer } from "@/components/footer";
 import { AlbumViewer } from "@/components/album-viewer";
 import { notFound } from "next/navigation";
 import { Album, Photo } from "@/lib/types";
@@ -150,6 +151,7 @@ export default async function AlbumPage({ params, searchParams }: AlbumPageProps
       <main id="main-content" tabIndex={-1} className="flex-grow w-full scroll-mt-20 outline-none">
         <AlbumViewer album={data.album} photos={data.photos} />
       </main>
+      <Footer />
     </div>
   );
 }

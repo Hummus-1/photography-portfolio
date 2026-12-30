@@ -1,5 +1,6 @@
 .infinite-spiral {
   position: relative;
+  isolation: isolate;
   width: 100%;
   overflow: hidden;
   outline: none;
@@ -68,6 +69,7 @@
   top: 0;
   will-change: transform;
   overflow: visible;
+  outline: 1px solid transparent;
   backface-visibility: visible;
   -webkit-backface-visibility: visible;
 }
