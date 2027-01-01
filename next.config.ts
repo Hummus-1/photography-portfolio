@@ -15,6 +15,7 @@ if (r2PublicUrl) {
 const nextConfig: NextConfig = {
   serverExternalPackages: ["sharp"],
   images: {
+    qualities: [75, 85, 90],
     remotePatterns: [
       {
         protocol: "https",
