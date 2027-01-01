@@ -197,7 +197,7 @@ export function HeroShowcase({ featuredAlbums = [] }: HeroShowcaseProps) {
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-5 sm:gap-x-6 gap-y-2 pt-1">
+            <div className="flex flex-wrap items-center gap-3 pt-1">
               {featuredAlbums.length > 0 ? (
                 <>
                   <button
@@ -214,7 +214,7 @@ export function HeroShowcase({ featuredAlbums = [] }: HeroShowcaseProps) {
 
                   <Link
                     href="/destinations"
-                    className="group inline-flex items-center gap-1.5 min-h-[44px] py-1 font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground border-b border-border hover:border-foreground/50 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 transition-colors whitespace-nowrap"
+                    className="group inline-flex items-center justify-center gap-2 min-h-[44px] px-5 sm:px-6 py-3 rounded-full border border-border bg-background text-foreground font-mono text-xs uppercase tracking-[0.12em] font-semibold hover:border-foreground/40 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 transition-all whitespace-nowrap"
                   >
                     <span>Spatial Index</span>
                     <ArrowRight
